@@ -1,0 +1,26 @@
+---
+import Layout, { type Props as BaseProps } from './base.astro';
+
+export interface Props extends BaseProps {
+	/**
+	 * Page heading. Omit to use the page title.
+	 */
+	heading?: string;
+	/**
+	 * One or two sentences about the page.
+	 */
+	lead?: string;
+}
+
+const { heading, lead, ...props } = Astro.props;
+---
+
+<Layout {...props}>
+	<header class="page-header | stack container">
+		<slot name="header.before" />
+		<h1 class="text-h1">{heading ?? props.title}</h1>
+		{lead && <p class="lead | text-large">{lead}</p>}
+		<slot name="header.after" />
+	</header>
+	<slot />
+</Layout>

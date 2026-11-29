@@ -13,9 +13,9 @@
  */
 import { getCollection } from 'astro:content';
 import Block from '~/components/blocks/block.astro';
-import Header from '~/components/header.astro';
 import Hero from '~/components/hero.astro';
-import Layout from '~/layouts/base.astro';
+import BaseLayout from '~/layouts/base.astro';
+import PageLayout from '~/layouts/page.astro';
 import { sectionBackgrounds } from '~/lib/section-background';
 import { duplicateForms } from '~/schemas/forms';
 import { missingDescriptions } from '~/schemas/page';
@@ -47,6 +47,8 @@ const backgrounds = sectionBackgrounds(
 	header.type,
 	blocks.map((block) => block.type),
 );
+
+const Layout = header.type === 'hero' ? BaseLayout : PageLayout;
 ---
 
 <Layout
@@ -56,10 +58,10 @@ const backgrounds = sectionBackgrounds(
 	image={header.type === 'hero' && header.image?.src.format !== 'svg'
 	? header.image
 	: undefined}
+	heading={header.heading}
+	lead={header.lead}
 >
-	{header.type === 'hero'
-		? <Hero hero={header} />
-		: <Header header={header} title={title} />}
+	{header.type === 'hero' && <Hero hero={header} />}
 	{blocks.map((block, i) => (
 		<Block block={block} background={backgrounds[i]} />
 	))}
