@@ -61,7 +61,16 @@ const Layout = header.type === 'hero' ? BaseLayout : PageLayout;
 	heading={header.heading}
 	lead={header.lead}
 >
-	{header.type === 'hero' && <Hero hero={header} />}
+	{header.type === 'hero' && (
+		<Hero
+			heading={header.heading}
+			lead={header.lead}
+			brand={header.brand}
+			actions={header.actions as any}
+			image={header.image}
+			link={header.link}
+		/>
+	)}
 	{blocks.map((block, i) => (
 		<Block block={block} background={backgrounds[i]} />
 	))}
