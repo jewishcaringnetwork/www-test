@@ -34,22 +34,11 @@
  *
  * Re-measure if Admire changes the form.
  */
-import type { CollectionEntry } from 'astro:content';
 import CharityRatings from '~/components/charity-ratings.astro';
 import Phosphor from '~/components/phosphor.astro';
 import { donateEmbedSrc, funds, fundSlug } from '~/schemas/funds';
 import Section from './section.astro';
 
-type Block = Extract<
-	CollectionEntry<'pages'>['data']['blocks'][number],
-	{ type: 'form' }
->;
-
-interface Props {
-	block: Block;
-}
-
-const { block } = Astro.props;
 const src = donateEmbedSrc();
 const srcBySlug = Object.fromEntries(
 	funds.map((fund) => [fundSlug(fund), donateEmbedSrc(fund)]),
@@ -126,7 +115,7 @@ const srcBySlug = Object.fromEntries(
 	}
 </style>
 
-<Section type="form" heading={block.heading} intro={block.intro}>
+<Section type="form">
 	<div class="embed">
 		<div class="panel">
 			<iframe
