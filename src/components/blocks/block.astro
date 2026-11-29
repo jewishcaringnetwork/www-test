@@ -38,7 +38,6 @@ const components: Components = {
 	mediaText: MediaText,
 	contact: Contact,
 	form: Form,
-	impact: Impact,
 };
 
 const { block, background } = Astro.props;
@@ -58,6 +57,16 @@ const Component = components[block.type] ?? Placeholder;
 	: block.type === 'cards'
 	? (
 	 <Cards
+		 heading={block.heading}
+		 intro={block.intro}
+		 items={block.items}
+		 link={block.link}
+		 {background}
+	 />
+ )
+	: block.type === 'impact'
+	? (
+	 <Impact
 		 heading={block.heading}
 		 intro={block.intro}
 		 items={block.items}
