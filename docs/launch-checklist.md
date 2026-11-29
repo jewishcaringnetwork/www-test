@@ -23,10 +23,8 @@ done separately afterwards.
 
 ## Repo
 
-- [ ] Rename the repo from `www-test` to its final slug (`.env.example` assumes
-      `website`), then `git remote set-url origin` on each checkout.
-- [ ] Set `GH_REPO` on the Netlify site to the new slug; confirm the site is
-      still linked to the repo.
+- [ ] Rename the repo from `www-test` to its final slug; confirm the Netlify
+      site is still linked to the repo.
 
 ## Live
 

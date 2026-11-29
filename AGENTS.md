@@ -15,11 +15,11 @@ Human-maintained. AI tools should never edit; propose changes in chat instead.
 
 ## Content schemas (`src/schemas/`)
 
-Schemas are also the MCP tool inputs, so write descriptions for a model reader.
+Schemas will be the MCP tool inputs, so write descriptions for a model reader.
 
 - No `.transform()`: schemas must convert to JSON Schema.
 - Never import `astro:content` at runtime in `src/schemas/`; take `SchemaFns`
-  (breaks tests and MCP).
+  (breaks tests).
 - Reuse the `hierarchy` strings in `shared.ts`; don't retype them.
 - `.meta()` replaces a shared schema's description. Pass context through the
   factory instead.
