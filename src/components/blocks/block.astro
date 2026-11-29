@@ -35,7 +35,6 @@ type Components = {
 
 const components: Components = {
 	prose: Prose,
-	cards: Cards,
 	mediaText: MediaText,
 	contact: Contact,
 	form: Form,
@@ -46,12 +45,24 @@ const { block, background } = Astro.props;
 const Component = components[block.type] ?? Placeholder;
 ---
 
-{block.type === 'cta' ? (
-	<Cta
-		heading={block.heading}
-		tone={block.tone}
-		text={block.text}
-		actions={block.actions as never}
-		background={background}
-	/>
-) : <Component block={block as never} background={background} />}
+{block.type === 'cta'
+	? (
+	 <Cta
+		 heading={block.heading}
+		 tone={block.tone}
+		 text={block.text}
+		 actions={block.actions as never}
+		 background={background}
+	 />
+ )
+	: block.type === 'cards'
+	? (
+	 <Cards
+		 heading={block.heading}
+		 intro={block.intro}
+		 items={block.items}
+		 link={block.link}
+		 {background}
+	 />
+ )
+	: <Component block={block as never} background={background} />}
