@@ -14,6 +14,9 @@ import type { SectionBackground } from '~/lib/section-background';
 interface Props extends HTMLAttributes<'section'> {
 	/** Block type, for styling hooks and debugging. */
 	type: string;
+	/**
+	 * @default 'paper'
+	 */
 	background?: SectionBackground;
 	heading?: string;
 	intro?: string;
