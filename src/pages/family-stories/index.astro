@@ -6,20 +6,9 @@
  * approved story, newest first (`approvedStories`). Until one is approved,
  * the page says stories are coming soon.
  */
-import { getEntry } from 'astro:content';
-import Block from '~/components/blocks/block.astro';
+import Cta from '~/components/blocks/cta.astro';
 import ListLayout from '~/layouts/list.astro';
-import { sectionBackgrounds } from '~/lib/section-background';
 import { approvedStories, storyHref } from '~/lib/stories';
-
-const page = await getEntry('pages', 'family-stories');
-if (!page) throw new Error('content/pages/family-stories.json is missing.');
-const { title, description, noindex, header, blocks } = page.data;
-if (header.type !== 'header') {
-	throw new Error(
-		'content/pages/family-stories.json needs a plain header: the list layout has no hero.',
-	);
-}
 
 const items = (await approvedStories()).map((story) => ({
 	href: storyHref(story),
@@ -28,22 +17,24 @@ const items = (await approvedStories()).map((story) => ({
 	summary: story.data.summary,
 	byline: story.data.author && `By ${story.data.author}`,
 }));
-const backgrounds = sectionBackgrounds(
-	header.type,
-	blocks.map((block) => block.type),
-);
 ---
 
 <ListLayout
-	title={title}
-	heading={header.heading}
-	lead={header.lead}
-	description={description}
-	ignore={noindex}
+	title="Family Stories"
+	description="Read the stories families and volunteers have shared about the Jewish Caring Network, or tell us yours."
+	lead="Read the stories families and volunteers have shared, or tell us yours."
 	items={items}
 	empty="Family stories are coming soon."
 >
-	{blocks.map((block, i) => (
-		<Block block={block} background={backgrounds[i]} />
-	))}
+	<Cta
+		heading="Has JCN touched your family?"
+		tone="subtle"
+		actions={[
+			{
+				label: 'Share your story',
+				href: '/family-stories/share',
+				variant: 'primary',
+			},
+		]}
+	/>
 </ListLayout>
