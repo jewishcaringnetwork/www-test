@@ -7,26 +7,23 @@
  * across a row.
  */
 import { Image } from 'astro:assets';
-import { type CollectionEntry, getCollection } from 'astro:content';
+import { getCollection } from 'astro:content';
 import Phosphor from '~/components/phosphor.astro';
 import type { SectionBackground } from '~/lib/section-background';
 import Section from './section.astro';
 
-type Block = Extract<
-	CollectionEntry<'pages'>['data']['blocks'][number],
-	{ type: 'people' }
->;
-
 interface Props {
-	block: Block;
-	background: SectionBackground;
+	group: 'leadership' | 'board' | 'staff';
+	heading?: string;
+	intro?: string;
+	background?: SectionBackground;
 }
 
-const { block, background } = Astro.props;
+const { group, intro, heading, background } = Astro.props;
 
 const people = (await getCollection(
 	'people',
-	(person) => person.data.group === block.group,
+	(person) => person.data.group === group,
 ))
 	.map((person) => person.data)
 	.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
@@ -80,8 +77,8 @@ const people = (await getCollection(
 <Section
 	type="people"
 	background={background}
-	heading={block.heading}
-	intro={block.intro}
+	heading={heading}
+	intro={intro}
 >
 	<ul role="list" class="people | grid">
 		{people.map((person) => (
