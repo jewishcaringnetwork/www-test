@@ -4,10 +4,10 @@ import '~/css/main.css';
 import '@fontsource-variable/signika';
 
 import { getImage } from 'astro:assets';
+import Banner from '~/components/site/banner.astro';
+import Footer from '~/components/site/footer.astro';
+import Header from '~/components/site/header.astro';
 import { site } from '~/config';
-import Banner from './_banner.astro';
-import Footer from './_footer.astro';
-import Header from './_header.astro';
 
 export interface Props {
 	/** `false` on Home: the tab shows the site name and tagline. */
