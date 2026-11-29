@@ -28,5 +28,14 @@ const form = block.form;
 {form === 'donate'
 	? <DonateForm />
 	: isNetlifyForm(form)
-	? <NetlifyForm block={{ ...block, form }} background={background} />
+	? (
+	 <NetlifyForm
+		 {form}
+		 heading={block.heading}
+		 intro={block.intro}
+		 locations={block.locations}
+		 confirmation={block.confirmation}
+		 background={background}
+	 />
+ )
 	: <Placeholder block={block} background={background} />}
