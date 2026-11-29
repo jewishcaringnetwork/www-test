@@ -6,25 +6,37 @@
  * loud way to call (e.g. Tikva House's "Request a stay") belongs to the
  * hero or a CTA, not this reference panel.
  */
+import type { ComponentProps } from 'astro/types';
 import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
 import Icon from '~/components/icon.astro';
 import { telHref } from '~/config';
 import type { SectionBackground } from '~/lib/section-background';
 import Section from './section.astro';
 
-type Block = Extract<
-	CollectionEntry<'pages'>['data']['blocks'][number],
-	{ type: 'contact' }
->;
-
 interface Props {
-	block: Block;
-	background: SectionBackground;
+	name: string;
+	address: {
+		street: string;
+		city: string;
+		state: string;
+		zip: string;
+	};
+	image: {
+		src: Exclude<ComponentProps<typeof Image>['src'], string | Promise<any>>;
+		alt: string;
+	};
+	phone: string;
+	email?: string;
+	heading?: string;
+	intro?: string;
+	link?: {
+		label: string;
+		href: string;
+	};
+	background?: SectionBackground;
 }
 
-const { block, background } = Astro.props;
-const { address } = block;
+const { background, ...props } = Astro.props;
 ---
 
 <style>
@@ -128,44 +140,45 @@ const { address } = block;
 <Section
 	type="contact"
 	background={background}
-	heading={block.heading}
-	intro={block.intro}
+	heading={props.heading}
+	intro={props.intro}
 >
 	<div class="panel | card" data-size="large">
 		<div class="details | stack">
-			<h3 class="text-h3" dir="auto">{block.name}</h3>
+			<h3 class="text-h3" dir="auto">{props.name}</h3>
 			<dl class="text-body">
 				<dt class="text-label">Phone</dt>
 				<dd>
-					<a href={telHref(block.phone)}>{block.phone}</a>
+					<a href={telHref(props.phone)}>{props.phone}</a>
 				</dd>
 				<dt class="text-label">Address</dt>
 				<dd>
 					<address>
-						{address.street}<br />{address.city}, {address.state} {address.zip}
+						{props.address.street}<br />{props.address.city},{' '}
+						{props.address.state} {props.address.zip}
 					</address>
 				</dd>
-				{block.email && (
+				{props.email && (
 					<>
 						<dt class="text-label">Email</dt>
 						<dd>
-							<a class="email" href={`mailto:${block.email}`}>{block.email}</a>
+							<a class="email" href={`mailto:${props.email}`}>{props.email}</a>
 						</dd>
 					</>
 				)}
 			</dl>
-			{block.link && (
-				<a class="quiet" href={block.link.href} dir="auto">
-					{block.link.label}
+			{props.link && (
+				<a class="quiet" href={props.link.href} dir="auto">
+					{props.link.label}
 					<Icon name="arrow-right" size={16} />
 				</a>
 			)}
 		</div>
-		{block.image && (
+		{props.image && (
 			<div class="photo">
 				<Image
-					src={block.image.src}
-					alt={block.image.alt}
+					src={props.image.src}
+					alt={props.image.alt}
 					widths={[480, 720, 960]}
 					sizes="(max-width: 48rem) 100vw, 28rem"
 				/>

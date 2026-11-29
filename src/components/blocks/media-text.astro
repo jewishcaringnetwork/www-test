@@ -7,27 +7,26 @@
  * each shows whole. On narrow screens the text comes first and the photos
  * sit level, side by side below it.
  */
-import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
-import { renderMarkdown } from '~/lib/markdown';
 import './markdown.css';
+import type { ComponentProps } from 'astro/types';
+import { Image } from 'astro:assets';
 import type { SectionBackground } from '~/lib/section-background';
 import Section from './section.astro';
 
-type Block = Extract<
-	CollectionEntry<'pages'>['data']['blocks'][number],
-	{ type: 'mediaText' }
->;
-
 interface Props {
-	block: Block;
-	background: SectionBackground;
+	heading: string;
+	images: {
+		src: Exclude<ComponentProps<typeof Image>['src'], string | Promise<any>>;
+		alt: string;
+	}[];
+	/** @default 'end' */
+	imageSide?: 'start' | 'end';
+	background?: SectionBackground;
 }
 
-const { block, background } = Astro.props;
-const html = renderMarkdown(block.markdown, { headingOffset: 1 });
+const { background, ...props } = Astro.props;
 const id = `media-text-${
-	block.heading.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')
+	props.heading.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')
 }`;
 ---
 
@@ -113,13 +112,15 @@ const id = `media-text-${
 </style>
 
 <Section type="mediaText" background={background} aria-labelledby={id}>
-	<div class="split" data-side={block.imageSide}>
+	<div class="split" data-side={props.imageSide}>
 		<div class="text | stack">
-			<h2 id={id} class="text-h2" dir="auto">{block.heading}</h2>
-			<div class="markdown" dir="auto" set:html={html} />
+			<h2 id={id} class="text-h2" dir="auto">{props.heading}</h2>
+			<div class="markdown" dir="auto">
+				<slot />
+			</div>
 		</div>
-		<div class="media" data-count={block.images.length}>
-			{block.images.map((image) => (
+		<div class="media" data-count={props.images.length}>
+			{props.images.map((image) => (
 				<Image
 					src={image.src}
 					alt={image.alt}
