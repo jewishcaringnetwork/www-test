@@ -36,7 +36,7 @@
 	&[data-background='blue'] {
 		--color-text-primary: var(--color-text-on-brand);
 		--color-text-secondary: var(--color-text-on-brand-secondary);
-		--color-text-heading: var(--color-text-on-brand);
+		--color-text-brand: var(--color-text-on-brand);
 		--color-text-link: var(--color-text-link-on-brand);
 		--color-focus-ring: var(--color-brand-gold);
 
