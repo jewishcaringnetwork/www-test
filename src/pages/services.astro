@@ -1,0 +1,66 @@
+---
+import Cta from '~/components/blocks/cta.astro';
+import Prose from '~/components/blocks/prose.astro';
+import Layout from '~/layouts/page.astro';
+---
+
+<Layout
+	title="Services"
+	description="Free support for Jewish families facing serious illness: nursing care, counseling, meals, household help, children’s programs, respite and outings."
+	lead="Every service is free of charge. These are the ways we help most often, and we shape our support around what each family needs."
+>
+	<Prose>
+		<h2 class="text-h2">Care & Counseling</h2>
+		<ul>
+			<li>Nursing Care</li>
+			<li>Hospital Visitation</li>
+			<li>Individual & Group Counseling</li>
+			<li>Bereavement Counseling</li>
+		</ul>
+
+		<h2 class="text-h2">Meals & Household Help</h2>
+		<ul>
+			<li>Groceries & Prepared Meals</li>
+			<li>Complete Shabbat Meals</li>
+			<li>Shabbat & Jewish Holiday Packages</li>
+			<li>Cleaning & Laundry Assistance</li>
+			<li>Babysitting</li>
+		</ul>
+
+		<h2 class="text-h2">For Children</h2>
+		<ul>
+			<li>Big Brother/Big Sister Program</li>
+			<li>Tutoring & Education Support</li>
+			<li>Summer Camp Assistance</li>
+			<li>Birthday Gifts & Parties</li>
+		</ul>
+
+		<h2 class="text-h2">Respite & Retreats</h2>
+		<ul>
+			<li>Women’s Rejuvenating Retreats</li>
+			<li>Passover Retreat Program</li>
+			<li>Journey to Jerusalem</li>
+			<li>Family Respite Retreats</li>
+			<li>Parents’ Night Out</li>
+		</ul>
+
+		<h2 class="text-h2">Outings & Events</h2>
+		<ul>
+			<li>Sunday Funday Program</li>
+			<li>Tickets to Concerts, Plays, Amusement Parks & Sporting Events</li>
+			<li>Dinner-Lecture Series</li>
+		</ul>
+	</Prose>
+	<Cta
+		tone="subtle"
+		heading="Facing a diagnosis? You don’t have to do this alone."
+		text="Reach out confidentially. We’re here for your whole family."
+		actions={[
+			{
+				'label': 'Request support',
+				'href': '/contact',
+				'variant': 'primary',
+			},
+		]}
+	></Cta>
+</Layout>
