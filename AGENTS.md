@@ -11,8 +11,6 @@ Human-maintained. AI tools should never edit; propose changes in chat instead.
 
 ## Gotchas
 
-- Type checking covers `.ts` only; `.astro` isn't checked.
-
 ## Content schemas (`src/schemas/`)
 
 Schemas will be the MCP tool inputs, so write descriptions for a model reader.
