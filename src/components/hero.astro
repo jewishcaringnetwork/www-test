@@ -13,8 +13,8 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import TikvaHouseLogo from '~/assets/logos/tikva-house-logo-color.svg';
-import Button from '~/components/button.astro';
 import Icon from '~/components/icon.astro';
+import Button from '~/components/ui/button.astro';
 
 type Hero = Extract<
 	CollectionEntry<'pages'>['data']['header'],
