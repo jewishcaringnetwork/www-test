@@ -6,7 +6,7 @@
 				"$value": "{color.neutral.50}",
 				"$description": "Default page background: a warm off-white."
 			},
-			"card": {
+			"raised": {
 				"$value": "{color.neutral.0}",
 				"$description": "Cards, panels, inputs and modals that sit on the page."
 			},
