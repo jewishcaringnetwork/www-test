@@ -1,0 +1,32 @@
+---
+/**
+ * A link that acts as a tertiary action, as opposed to links inside prose.
+ */
+
+import Icon from '~/components/phosphor.astro';
+
+interface Props {
+	label: string;
+	href: string;
+	arrow?: 'start' | 'end' | false;
+	class?: string;
+}
+---
+
+<style>
+	.action-link {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-3xs);
+		min-block-size: var(--tap-target);
+		align-self: start;
+		font-family: var(--font-family-heading);
+		font-weight: var(--font-weight-medium);
+	}
+</style>
+
+<a class:list={['action-link', Astro.props.class]} href={Astro.props.href}>
+	{Astro.props.arrow === 'start' && <Icon name="arrow-left" size={16} />}
+	{Astro.props.label}
+	{Astro.props.arrow === 'end' && <Icon name="arrow-right" size={16} />}
+</a>

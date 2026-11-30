@@ -19,8 +19,8 @@
 import type { ComponentProps } from 'astro/types';
 import { Image } from 'astro:assets';
 import TikvaHouseLogo from '~/assets/logos/tikva-house-logo-color.svg';
-import Icon from '~/components/icon.astro';
 import Button from '~/components/ui/button.astro';
+import ActionLink from './ui/ActionLink.astro';
 
 type ActionItem = {
 	label: string;
@@ -155,15 +155,6 @@ const illustration = props.image?.src.format === 'svg' || undefined;
 		--stack-gap: var(--space-m);
 	}
 
-	.quiet {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-3xs);
-		min-block-size: 44px;
-		font-family: var(--font-family-heading);
-		font-weight: var(--font-weight-medium);
-	}
-
 	/*
 	 * Photo or illustration, in a 4:3 frame with no fill of its own, so an
 	 * illustration's clear areas show the page. Height is capped at half the
@@ -239,12 +230,7 @@ const illustration = props.image?.src.format === 'svg' || undefined;
 						 {action.label}
 					 </Button>
 				 ))}
-				{props.link && (
-					<a class="quiet" href={props.link.href}>
-						{props.link.label}
-						<Icon name="arrow-right" size={16} />
-					</a>
-				)}
+				{props.link && <ActionLink {...props.link} arrow="end" />}
 			</div>
 		)}
 	</div>

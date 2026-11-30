@@ -16,7 +16,7 @@
  * Figures are a list, not a table: each reads as one phrase ("17,000 meals
  * provided each year"), number first.
  */
-import Icon from '~/components/icon.astro';
+import ActionLink from '../ui/ActionLink.astro';
 import Section, { type SectionBackground } from './section.astro';
 
 interface Props {
@@ -114,16 +114,6 @@ const { background, ...props } = Astro.props;
 		max-inline-size: 18rem;
 		color: var(--color-text-secondary);
 	}
-
-	.quiet {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-3xs);
-		min-block-size: 44px;
-		align-self: start;
-		font-family: var(--font-family-heading);
-		font-weight: var(--font-weight-medium);
-	}
 </style>
 
 <Section
@@ -140,10 +130,5 @@ const { background, ...props } = Astro.props;
 			</li>
 		))}
 	</ul>
-	{props.link && (
-		<a class="quiet" href={props.link.href} dir="auto">
-			{props.link.label}
-			<Icon name="arrow-right" size={16} />
-		</a>
-	)}
+	{props.link && <ActionLink {...props.link} arrow="end" />}
 </Section>

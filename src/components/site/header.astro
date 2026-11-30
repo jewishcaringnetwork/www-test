@@ -52,7 +52,7 @@ const menuId = (i: number, prefix: string) => `${prefix}-menu-${i}`;
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-3xs);
-		min-block-size: 44px;
+		min-block-size: var(--tap-target);
 		padding-inline: var(--space-xs);
 		border: 0;
 		border-radius: var(--radius-m);
@@ -128,8 +128,8 @@ const menuId = (i: number, prefix: string) => `${prefix}-menu-${i}`;
 		display: none;
 		align-items: center;
 		justify-content: center;
-		inline-size: 44px;
-		block-size: 44px;
+		inline-size: var(--tap-target);
+		block-size: var(--tap-target);
 		border: 1px solid var(--color-border-subtle);
 		border-radius: var(--radius-m);
 		background: var(--color-surface-raised);
@@ -211,7 +211,7 @@ const menuId = (i: number, prefix: string) => `${prefix}-menu-${i}`;
 		a {
 			display: flex;
 			align-items: center;
-			min-block-size: 44px;
+			min-block-size: var(--tap-target);
 			color: var(--color-text-primary);
 			text-decoration: none;
 		}

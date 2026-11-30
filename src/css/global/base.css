@@ -3,6 +3,11 @@
  * Low-specificity styles that apply to the whole project
  */
 
+:root {
+	/* a11y constant: tap-target minimum */
+	--tap-target: 44px;
+}
+
 body {
 	background-color: var(--color-surface-page);
 	color: var(--color-text-primary);

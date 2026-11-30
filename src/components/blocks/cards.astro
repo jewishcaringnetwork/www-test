@@ -12,6 +12,7 @@
  */
 import Icon from '~/components/icon.astro';
 import Phosphor from '~/components/phosphor.astro';
+import ActionLink from '../ui/ActionLink.astro';
 import Section, { type SectionBackground } from './section.astro';
 
 type CardItem = {
@@ -107,16 +108,6 @@ const { background, ...props } = Astro.props;
 		font-family: var(--font-family-heading);
 		font-weight: var(--font-weight-medium);
 	}
-
-	.quiet {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-3xs);
-		min-block-size: 44px;
-		align-self: start;
-		font-family: var(--font-family-heading);
-		font-weight: var(--font-weight-medium);
-	}
 </style>
 
 <Section
@@ -148,10 +139,5 @@ const { background, ...props } = Astro.props;
 			</li>
 		))}
 	</ul>
-	{props.link && (
-		<a class="quiet" href={props.link.href} dir="auto">
-			{props.link.label}
-			<Icon name="arrow-right" size={16} />
-		</a>
-	)}
+	{props.link && <ActionLink {...props.link} arrow="end" />}
 </Section>

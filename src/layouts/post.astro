@@ -12,7 +12,7 @@
  */
 import '~/components/blocks/markdown.css';
 import Section from '~/components/blocks/section.astro';
-import Icon from '~/components/icon.astro';
+import ActionLink from '~/components/ui/ActionLink.astro';
 import { isoDate, longDate } from '~/lib/date';
 import Layout from './page.astro';
 
@@ -41,22 +41,6 @@ const { title, lead, date, byline, back, next } = Astro.props;
 ---
 
 <style>
-	/* 24px minimum target, but tight to the title it labels */
-	.back {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-3xs);
-		min-block-size: 24px;
-		align-self: start;
-		font-family: var(--font-family-heading);
-		font-weight: var(--font-weight-medium);
-
-		/* The arrow points back */
-		:global(svg) {
-			transform: scaleX(-1);
-		}
-	}
-
 	/* Byline and date bind to the title and summary above them */
 	.meta {
 		--stack-gap: var(--space-s);
@@ -89,19 +73,6 @@ const { title, lead, date, byline, back, next } = Astro.props;
 	/* The body ends; the link back is its own beat */
 	.next {
 		--stack-gap: var(--space-xl);
-
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-3xs);
-		min-block-size: 44px;
-		align-self: start;
-		font-family: var(--font-family-heading);
-		font-weight: var(--font-weight-medium);
-
-		/* It goes back to the list, so the arrow points back */
-		:global(svg) {
-			transform: scaleX(-1);
-		}
 	}
 </style>
 
@@ -111,10 +82,7 @@ const { title, lead, date, byline, back, next } = Astro.props;
 	{lead}
 	article={{ published: date, section: back.label }}
 >
-	<a slot="header.before" class="back | text-small" href={back.href}>
-		<Icon name="arrow-right" size={16} />
-		{back.label}
-	</a>
+	<ActionLink slot="header.before" class="text-small" {...back} arrow="start" />
 	<p slot="header.after" class="meta | cluster text-small" dir="auto">
 		{byline && <span>{byline}</span>}
 		<time datetime={isoDate(date)}>{longDate(date)}</time>
@@ -123,9 +91,6 @@ const { title, lead, date, byline, back, next } = Astro.props;
 		<div class="markdown" dir="auto">
 			<slot />
 		</div>
-		<a class="next" href={next.href}>
-			<Icon name="arrow-right" size={16} />
-			{next.label}
-		</a>
+		<ActionLink class="next" {...next} arrow="start" />
 	</Section>
 </Layout>

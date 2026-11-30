@@ -3,7 +3,7 @@
 	align-items: center;
 	justify-content: center;
 	gap: var(--space-2xs);
-	min-block-size: 44px;
+	min-block-size: var(--tap-target);
 
 	padding-inline: var(--space-m);
 	border: 1px solid transparent;
@@ -32,7 +32,7 @@
 	}
 
 	&[data-icon='only'] {
-		width: 44px;
+		inline-size: var(--tap-target);
 		padding: 0;
 	}
 }
