@@ -1,15 +1,7 @@
 import { z } from 'astro/zod';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-	actionSchema,
-	hrefSchema,
-	iconSchema,
-	imageSchema,
-	linkSchema,
-	type SchemaFns,
-	text,
-} from './shared.ts';
+import { hrefSchema, imageSchema, type SchemaFns, text } from './shared.ts';
 
 const fns = {
 	image: () => z.string(),
@@ -77,64 +69,11 @@ describe('hrefSchema', () => {
 	}
 });
 
-describe('actionSchema', () => {
-	const base = { label: 'Give now', href: '/donate', variant: 'donate' };
-
-	it('accepts a valid action', () => {
-		assert.equal(actionSchema.safeParse(base).success, true);
-	});
-
-	it('rejects an unknown variant', () => {
-		assert.equal(
-			actionSchema.safeParse({ ...base, variant: 'tertiary' }).success,
-			false,
-		);
-	});
-
-	it('rejects unknown keys', () => {
-		assert.equal(
-			actionSchema.safeParse({ ...base, icon: 'heart' }).success,
-			false,
-		);
-	});
-});
-
 describe('imageSchema', () => {
 	it('rejects empty alt text', () => {
 		assert.equal(
 			imageSchema(fns).safeParse({ src: './a.jpg', alt: '' }).success,
 			false,
 		);
-	});
-});
-
-describe('iconSchema', () => {
-	it('accepts Phosphor icon names', () => {
-		assert.equal(iconSchema.safeParse('heartbeat').success, true);
-		assert.equal(iconSchema.safeParse('house').success, true);
-	});
-
-	it('rejects unknown or mis-cased names', () => {
-		assert.equal(iconSchema.safeParse('Heartbeat').success, false);
-		assert.equal(iconSchema.safeParse('not-an-icon').success, false);
-	});
-});
-
-describe('linkSchema', () => {
-	it('accepts link text that says where it goes', () => {
-		assert.ok(
-			linkSchema.safeParse({ label: 'See all services', href: '/services' })
-				.success,
-		);
-	});
-
-	it('rejects vague link text', () => {
-		for (const label of ['Click here', 'read more', 'Learn more →', 'here.']) {
-			assert.equal(
-				linkSchema.safeParse({ label, href: '/services' }).success,
-				false,
-				label,
-			);
-		}
 	});
 });

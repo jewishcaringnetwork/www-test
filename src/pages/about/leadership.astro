@@ -1,0 +1,14 @@
+---
+import People from '~/components/blocks/people.astro';
+import Page from '~/layouts/page.astro';
+---
+
+<Page
+	title="Leadership"
+	description="Meet the President, CEO, Board of Directors and staff of the Jewish Caring Network, who make sure no family faces serious illness alone."
+	lead="Meet the people who make sure no family faces serious illness alone."
+>
+	<People group="leadership" />
+	<People group="board" heading="Board of Directors" />
+	<People group="staff" heading="Staff" />
+</Page>

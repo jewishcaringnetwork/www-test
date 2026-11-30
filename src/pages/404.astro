@@ -6,13 +6,10 @@ import Button from '~/components/ui/button.astro';
 import { type NavLink, org, telHref } from '~/config';
 import Layout from '~/layouts/base.astro';
 
-const hero: ComponentProps<typeof Hero>['hero'] = {
-	type: 'hero',
+const hero: ComponentProps<typeof Hero> = {
 	heading: "We can't find that page",
 	lead:
 		"The link may be out of date, or the page may have moved. Can't find what you're looking for? Call us. We're glad to help.",
-	// filled by the actions slot below, so the Call button can have an icon
-	actions: [],
 };
 
 const moreLinks: NavLink[] = [
@@ -70,8 +67,8 @@ const moreLinks: NavLink[] = [
 	}
 </style>
 
-<Layout title="Page not found" ignore>
-	<Hero hero={hero}>
+<Layout title="Page not found">
+	<Hero {...hero}>
 		<p slot="eyebrow" class="status | text-label">Error 404</p>
 		<Fragment slot="actions">
 			<Button variant="primary" href={telHref(org.phone)}>

@@ -1,5 +1,9 @@
 ---
 /**
+ * Impact numbers, shown large. Numbers are a trust claim: use only figures
+ * from a document the organization published, give each its source, and never
+ * invent or estimate one.
+ *
  * Impact numbers: two to eight figures shown large, each with what it counts,
  * under the shared section header, with an optional quiet link below. Built
  * for Home's impact teaser and About's Impact section.
@@ -12,22 +16,53 @@
  * Figures are a list, not a table: each reads as one phrase ("17,000 meals
  * provided each year"), number first.
  */
-import type { CollectionEntry } from 'astro:content';
 import Icon from '~/components/icon.astro';
-import type { SectionBackground } from '~/lib/section-background';
-import Section from './section.astro';
-
-type Block = Extract<
-	CollectionEntry<'pages'>['data']['blocks'][number],
-	{ type: 'impact' }
->;
+import Section, { type SectionBackground } from './section.astro';
 
 interface Props {
-	block: Block;
-	background: SectionBackground;
+	heading?: string;
+	intro?: string;
+	/**
+	 * The figures, most telling first. Two to four suit a teaser; use more only on a page about impact.
+	 *
+	 * min 2, max 8
+	 */
+	items: {
+		/**
+		 * The figure exactly as the source gives it, e.g. "30", "21,000" or
+		 * "20,000+". Never round up or estimate.
+		 */
+		value: string;
+		/**
+		 * What it counts, with its period when it has one, e.g. "meals
+		 * provided each year" or "overnight stays at Tikva House in 13 years".
+		 */
+		label: string;
+		/**
+		 * Where the figure comes from. Not shown on the page: it lets staff
+		 * check the figure and see when it is out of date.
+		 */
+		source: {
+			/**
+			 * Exact file name or title of the document the figure was copied
+			 * from, e.g. "JCN26 Infographic WWW.pdf"
+			 */
+			document: string;
+			/**
+			 * Date of that document as YYYY-MM-DD: the date printed on it, or
+			 * when it was made if none is printed.
+			 */
+			date: string;
+		};
+	}[];
+	link?: {
+		label: string;
+		href: string;
+	};
+	background?: SectionBackground;
 }
 
-const { block, background } = Astro.props;
+const { background, ...props } = Astro.props;
 ---
 
 <style>
@@ -72,7 +107,7 @@ const { block, background } = Astro.props;
 		font-weight: var(--font-weight-semibold);
 		font-variant-numeric: tabular-nums;
 		line-height: 1.1;
-		color: var(--color-text-heading);
+		color: var(--color-text-brand);
 	}
 
 	.label {
@@ -94,20 +129,20 @@ const { block, background } = Astro.props;
 <Section
 	type="impact"
 	background={background}
-	heading={block.heading}
-	intro={block.intro}
+	heading={props.heading}
+	intro={props.intro}
 >
-	<ul role="list" class="figures" data-count={block.items.length}>
-		{block.items.map((item) => (
+	<ul role="list" class="figures" data-count={props.items.length}>
+		{props.items.map((item) => (
 			<li class="figure | stack">
 				<p class="value" dir="auto">{item.value}</p>
 				<p class="label | text-large" dir="auto">{item.label}</p>
 			</li>
 		))}
 	</ul>
-	{block.link && (
-		<a class="quiet" href={block.link.href} dir="auto">
-			{block.link.label}
+	{props.link && (
+		<a class="quiet" href={props.link.href} dir="auto">
+			{props.link.label}
 			<Icon name="arrow-right" size={16} />
 		</a>
 	)}

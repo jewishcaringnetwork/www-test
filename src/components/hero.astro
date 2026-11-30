@@ -1,5 +1,11 @@
 ---
 /**
+ * The hero is the most prominent element on the site. It is reserved for
+ * landing pages, whose job is to (move a visitor to act (currently the home
+ * page and Tikva House). Every other page, including section overviews like
+ * About, uses the plain header: adding a hero to an ordinary page weakens the
+ * pages that rely on it.
+ *
  * The landing-page header (see `hierarchy.hero`): display heading, lead, up to
  * two buttons and a quiet link in one row, and a photo or illustration
  * beside the text when there is one (an illustration is hidden when narrow).
@@ -10,22 +16,47 @@
  * `hero.actions` (for buttons the content schema can't describe, like one with
  * an icon). Content pages never use them.
  */
+import type { ComponentProps } from 'astro/types';
 import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
 import TikvaHouseLogo from '~/assets/logos/tikva-house-logo-color.svg';
 import Icon from '~/components/icon.astro';
 import Button from '~/components/ui/button.astro';
 
-type Hero = Extract<
-	CollectionEntry<'pages'>['data']['header'],
-	{ type: 'hero' }
->;
+type ActionItem = {
+	label: string;
+	variant: ComponentProps<typeof Button>['variant'];
+	href: string;
+};
 
 interface Props {
-	hero: Hero;
+	heading: string;
+	/** One or two sentences under the heading. */
+	lead: string;
+	actions?: [ActionItem] | [ActionItem, ActionItem];
+	link?: {
+		label: string;
+		href: string;
+	};
+	/**
+	 * Program logo
+	 *
+	 * Shown above the heading. Omit on pages about JCN as a whole; the site
+	 * header already shows the JCN logo.
+	 */
+	brand?: 'tikva-house';
+	/**
+	 * Photo or illustration shown beside the text in a 4:3 frame.
+	 *
+	 * Illustrations (svg files) are hidden on narrow screens. Omit for a
+	 * text-only hero.
+	 */
+	image?: {
+		src: Exclude<ComponentProps<typeof Image>['src'], string | Promise<any>>;
+		alt: string;
+	};
 }
 
-const { hero } = Astro.props;
+const props = Astro.props;
 
 /** Program logos a hero can show above its heading, by `brand`. */
 const brands = {
@@ -34,10 +65,10 @@ const brands = {
 		label: 'The Rabbi Ephraim & Etti Rubin Tikva House',
 	},
 };
-const brand = hero.brand && brands[hero.brand];
+const brand = props.brand && brands[props.brand];
 const slottedActions = Astro.slots.has('actions');
 /** An SVG is an illustration: decoration, hidden on narrow screens. */
-const illustration = hero.image?.src.format === 'svg' || undefined;
+const illustration = props.image?.src.format === 'svg' || undefined;
 ---
 
 <style>
@@ -197,31 +228,31 @@ const illustration = hero.image?.src.format === 'svg' || undefined;
 				<slot name="eyebrow" />
 			</div>
 		)}
-		<h1 class="text-display" dir="auto">{hero.heading}</h1>
-		<p class="lead | text-large" dir="auto">{hero.lead}</p>
-		{(slottedActions || hero.actions.length > 0 || hero.link) && (
+		<h1 class="text-display" dir="auto">{props.heading}</h1>
+		<p class="lead | text-large" dir="auto">{props.lead}</p>
+		{(slottedActions || props.actions?.length || props.link) && (
 			<div class="actions | cluster">
 				{slottedActions
 					? <slot name="actions" />
-					: hero.actions.map((action) => (
+					: props.actions?.map((action) => (
 					 <Button href={action.href} variant={action.variant}>
 						 {action.label}
 					 </Button>
 				 ))}
-				{hero.link && (
-					<a class="quiet" href={hero.link.href}>
-						{hero.link.label}
+				{props.link && (
+					<a class="quiet" href={props.link.href}>
+						{props.link.label}
 						<Icon name="arrow-right" size={16} />
 					</a>
 				)}
 			</div>
 		)}
 	</div>
-	{hero.image && (
+	{props.image && (
 		<div class="media" data-illustration={illustration}>
 			<Image
-				src={hero.image.src}
-				alt={hero.image.alt}
+				src={props.image.src}
+				alt={props.image.alt}
 				widths={[480, 720, 960, 1200]}
 				sizes="(max-width: 60rem) 100vw, 36rem"
 				loading="eager"
