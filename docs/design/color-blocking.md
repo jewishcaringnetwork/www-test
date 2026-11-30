@@ -15,11 +15,10 @@ and stays the base.
 3. **Self-contained blocks stay on paper:** cards, the contact panel and CTAs.
    Their cards and panels already set them apart, and a white card on a white
    band loses its edge.
-4. **Content never picks a background.** The page works it out from the header
-   type and each block's type, so editors and Claude can't break these rules.
-5. **Blue is for emphasis, not a default.** Only the impact-numbers block uses
-   it, and only the first one on a landing page; a second is an open section.
-   The open section after the blue band is white.
+4. **Components never pick a background.** Each page sets its sections'
+   backgrounds.
+5. **Blue is for emphasis, not a default.** At most one blue band per page, and
+   the open section after it is white.
 6. **No gold band.** Gold is a secondary accent and the Donate button's fill,
    not a section background.
 
@@ -44,12 +43,4 @@ Links on blue are white like the body text, so they are always underlined.
 
 ## Where it lives
 
-- `sectionBackgrounds()` in `src/lib/section-background.ts` applies rules 1–3
-  and lists the self-contained block types. Add a new block type there when its
-  component puts its content in cards or panels.
-- `src/pages/[...slug].astro` calls it and passes each block its background;
-  `src/css/block/section.css` paints it; `src/css/block/card.css` resets the
-  text tokens inside cards.
-- `sectionBackgrounds()` names the one block type that gets blue (`impact`). To
-  give it to another type instead, change it there and keep rule 5's
-  once-per-page limit.
+Backgrounds are set by hand for now.

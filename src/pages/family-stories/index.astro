@@ -1,11 +1,11 @@
 ---
 /**
- * The Family Stories archive. Its copy (title, intro, and the blocks after
- * the list, e.g. the share CTA) is `content/pages/family-stories.json`, so
- * it stays editable; `[...slug].astro` skips that page. The list is every
- * approved story, newest first (`approvedStories`). Until one is approved,
- * the page says stories are coming soon.
+ * The Family Stories archive
+ *
+ * The list is every approved story, newest first (`approvedStories`). Until
+ * one is approved, the page just says stories are coming soon.
  */
+
 import Cta from '~/components/blocks/cta.astro';
 import ListLayout from '~/layouts/list.astro';
 import { approvedStories, storyHref } from '~/lib/stories';

@@ -6,10 +6,18 @@ Human-maintained. AI tools should never edit; propose changes in chat instead.
 
 ## Commands
 
-- if `pnpm` errors about the virtual store, use `aube` with the same command.
 - New checks/lints: add as `lint:<what>` and append to the `lint` chain.
 
+## Conventions
+
+- Comments say why, not how. The "how" is for the code to demonstrate, and
+  should be self-explanatory.
+- Comments may briefly state the "what", as long as it's conceptual & not
+  something which can be inferred.
+
 ## Gotchas
+
+- If `pnpm` errors about the virtual store, use `aube` with the same command.
 
 ## Content schemas (`src/schemas/`)
 
@@ -18,12 +26,10 @@ Schemas will be the MCP tool inputs, so write descriptions for a model reader.
 - No `.transform()`: schemas must convert to JSON Schema.
 - Never import `astro:content` at runtime in `src/schemas/`; take `SchemaFns`
   (breaks tests).
-- Reuse the `hierarchy` strings in `shared.ts`; don't retype them.
 - `.meta()` replaces a shared schema's description. Pass context through the
   factory instead.
 - Enforce content accessibility in the schema (e.g. required alt text), not by
-  editor convention. Heading levels come from components; never add a level
-  field.
+  editor convention.
 
 ## CSS
 
@@ -81,8 +87,6 @@ any TODOs, and anything skipped.
 ## See also
 
 - `docs/adr/`: read before changing an architectural decision.
-- `docs/superpowers/specs/2026-11-21-page-schemas-design.md`: read before
-  changing schema structure or block types.
 - `docs/design/color-blocking.md`: read before changing section backgrounds,
   color pairings, or page-level color.
 - `src/tokens/`: read before adding a color, spacing, or type value; the DTCG
