@@ -43,7 +43,7 @@ interface Props {
 	empty: string;
 }
 
-const { title, heading, lead, description, ignore, items, empty } = Astro.props;
+const { title, heading, lead, description, items, empty } = Astro.props;
 ---
 
 <style>
@@ -80,11 +80,10 @@ const { title, heading, lead, description, ignore, items, empty } = Astro.props;
 </style>
 
 <Layout
-	title={title}
+	{title}
 	{heading}
 	{lead}
-	description={description}
-	ignore={ignore}
+	{description}
 >
 	{items.length === 0 && (
 		<p class="empty | text-large" slot="header.after">{empty}</p>
