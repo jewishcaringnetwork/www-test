@@ -11,11 +11,8 @@ body {
 }
 
 :focus-visible {
-	--outline-size: max(2px, 0.15em);
-
-	outline: var(--outline-width, var(--outline-size)) var(--outline-style, solid)
-		var(--outline-color, currentColor);
-	outline-offset: var(--outline-offset, var(--outline-size));
+	outline: 2px solid var(--color-focus-ring, currentcolor);
+	outline-offset: 2px;
 }
 
 a {

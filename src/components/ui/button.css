@@ -17,11 +17,6 @@
 		border-color 120ms ease,
 		color 120ms ease;
 
-	&:focus-visible, &[data-state='focus'] {
-		outline: 2px solid var(--color-focus-ring);
-		outline-offset: 2px;
-	}
-
 	/* Disabled: muted but readable (label 5:1 or better) */
 	&:disabled, &[aria-disabled='true'] {
 		cursor: not-allowed;

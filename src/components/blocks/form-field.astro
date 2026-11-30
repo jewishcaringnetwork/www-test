@@ -88,11 +88,6 @@ const control = {
 		/* Keep the label and error in view under the sticky header */
 		scroll-margin-block-start: 10rem;
 
-		&:focus-visible {
-			outline: 2px solid var(--color-focus-ring);
-			outline-offset: 2px;
-		}
-
 		&[aria-invalid='true'] {
 			border-color: var(--color-status-danger);
 			box-shadow: inset 0 0 0 1px var(--color-status-danger);
@@ -142,11 +137,6 @@ const control = {
 				&::before {
 					transform: scale(1);
 				}
-			}
-
-			&:focus-visible {
-				outline: 2px solid var(--color-focus-ring);
-				outline-offset: 2px;
 			}
 
 			/* High-contrast modes drop backgrounds; keep the check visible */
