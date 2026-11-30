@@ -234,28 +234,3 @@ export const netlifyForms = {
 } satisfies Record<string, FormDefinition>;
 
 export type NetlifyFormName = keyof typeof netlifyForms;
-
-export const isNetlifyForm = (form: string): form is NetlifyFormName =>
-	Object.hasOwn(netlifyForms, form);
-
-/**
- * Netlify needs each form name once per site. Given each page's form block
- * names, returns an error per form used more than once, or none.
- */
-export const duplicateForms = (
-	pages: readonly { id: string; forms: readonly string[] }[],
-): string[] => {
-	const seen = new Map<string, string[]>();
-	for (const page of pages) {
-		for (const form of page.forms.filter(isNetlifyForm)) {
-			seen.set(form, [...(seen.get(form) ?? []), page.id]);
-		}
-	}
-	return [...seen]
-		.filter(([, ids]) => ids.length > 1)
-		.map(([form, ids]) =>
-			`The "${form}" form is on more than one page (${
-				ids.join(', ')
-			}). Netlify needs each form once per site.`
-		);
-};

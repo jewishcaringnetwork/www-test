@@ -9,7 +9,8 @@
  * docs/design/color-blocking.md). Styles: src/css/block/section.css.
  */
 import type { HTMLAttributes } from 'astro/types';
-import type { SectionBackground } from '~/lib/section-background';
+
+export type SectionBackground = 'paper' | 'white' | 'blue';
 
 interface Props extends HTMLAttributes<'section'> {
 	/** Block type, for styling hooks and debugging. */

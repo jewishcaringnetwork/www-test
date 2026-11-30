@@ -1,5 +1,7 @@
 ---
 /**
+ * A list of people from one group.
+ *
  * People from one group of the `people` collection, sorted by `order`, then
  * name. Every group (leadership, board, staff) uses the same item: a square
  * portrait, the name as an h3 and an optional role. A person without a photo
@@ -9,8 +11,7 @@
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import Phosphor from '~/components/phosphor.astro';
-import type { SectionBackground } from '~/lib/section-background';
-import Section from './section.astro';
+import Section, { type SectionBackground } from './section.astro';
 
 interface Props {
 	group: 'leadership' | 'board' | 'staff';

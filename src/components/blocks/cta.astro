@@ -1,5 +1,10 @@
 ---
 /**
+ * A call-to-action band for one of the page's main asks (give, volunteer, get
+ * support). At most two per page, one brand and one subtle: more bands compete
+ * with each other. Not for incidental actions: for those, use a link inside
+ * prose.
+ *
  * A call-to-action band for one of the page's main asks (`hierarchy.cta`):
  * a large `.card` (src/css/block/card.css) with the heading and text, then
  * the buttons below them.
@@ -13,8 +18,7 @@
 
 import type { ComponentProps } from 'astro/types';
 import Button from '~/components/ui/button.astro';
-import type { SectionBackground } from '~/lib/section-background';
-import Section from './section.astro';
+import Section, { type SectionBackground } from './section.astro';
 
 type ActionItem = {
 	label: string;
@@ -23,6 +27,10 @@ type ActionItem = {
 };
 
 interface Props {
+	/**
+	 * - brand: colored band for the main ask
+	 * - subtle: quieter, e.g. for support or a secondary ask.
+	 */
 	tone: 'brand' | 'subtle';
 	heading: string;
 	text?: string;

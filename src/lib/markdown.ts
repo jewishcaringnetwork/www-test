@@ -1,4 +1,4 @@
-import { markdownToHtml, markdownToMdast } from 'satteri';
+import { markdownToMdast } from 'satteri';
 import { hrefSchema } from '../schemas/shared.ts';
 
 /**
@@ -123,27 +123,4 @@ export function markdownProblems(
 		markdownToMdast(source, { features: { ...features, gfm: !!gfm } }) as Node,
 	);
 	return [...problems];
-}
-
-/** Returns HTML for `source`; throws if it uses anything not allowed. */
-export function renderMarkdown(
-	source: string,
-	options: MarkdownOptions = {},
-): string {
-	const problems = markdownProblems(source, options);
-	if (problems.length) {
-		const start = source.slice(0, 60).replaceAll('\n', ' ');
-		throw new Error(
-			`Markdown not allowed in "${start}…": ${problems.join(' ')}`,
-		);
-	}
-	const html = markdownToHtml(source, { features }).html;
-	const offset = options.headingOffset ?? 0;
-	// Source HTML is rejected above, so every <hN> tag here is generated.
-	return offset
-		? html.replace(
-			/<(\/?)h([23])>/g,
-			(_, slash, level) => `<${slash}h${Number(level) + offset}>`,
-		)
-		: html;
 }

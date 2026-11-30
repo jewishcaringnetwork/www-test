@@ -23,20 +23,35 @@
 import Phosphor from '~/components/phosphor.astro';
 import Button from '~/components/ui/button.astro';
 import { org, telHref } from '~/config';
-import type { SectionBackground } from '~/lib/section-background';
 import {
 	type FormGroup,
 	type NetlifyFormName,
 	netlifyForms,
 } from '~/schemas/forms';
 import FormField from './form-field.astro';
-import Section from './section.astro';
+import Section, { type SectionBackground } from './section.astro';
 
 interface Props {
+	/**
+	 * Which form to show. Fields are fixed in code (src/schemas/forms.ts).
+	 */
 	form: NetlifyFormName;
 	heading?: string;
 	intro?: string;
+	/**
+	 * Message shown in place of the form after it is sent. Omit to use the
+	 * form's default; set it only when this page needs a different reply, e.g.
+	 * a timeframe.
+	 */
 	confirmation?: string;
+	/**
+	 * Places people can also call, write to or visit, listed in a quieter
+	 * column beside the form (below it on phones), e.g. both addresses on the
+	 * Contact page. The form stays the main thing. Omit on other pages, and
+	 * for one place with a photo or link use a contact block instead.
+	 *
+	 * max 2
+	 */
 	locations?: {
 		name: string;
 		address: {
@@ -45,6 +60,9 @@ interface Props {
 			state: string;
 			zip: string;
 		};
+		/**
+		 * Phone formatted like 410-534-1033. Shown as tap-to-call.
+		 */
 		phone: string;
 		email?: string;
 	}[];

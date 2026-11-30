@@ -10,16 +10,22 @@
 import './markdown.css';
 import type { ComponentProps } from 'astro/types';
 import { Image } from 'astro:assets';
-import type { SectionBackground } from '~/lib/section-background';
-import Section from './section.astro';
+import Section, { type SectionBackground } from './section.astro';
 
 interface Props {
 	heading: string;
+	/**
+	 * min 1, max 2
+	 */
 	images: {
 		src: Exclude<ComponentProps<typeof Image>['src'], string | Promise<any>>;
 		alt: string;
 	}[];
-	/** @default 'end' */
+	/**
+	 * Which side the images sit on. Alternate between neighbouring mediaText
+	 * blocks.
+	 * @default 'end'
+	 */
 	imageSide?: 'start' | 'end';
 	background?: SectionBackground;
 }

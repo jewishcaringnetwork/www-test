@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-	duplicateForms,
 	fieldSchema,
 	formSchema,
 	groupSchema,
-	isNetlifyForm,
 	netlifyForms,
 	phonePattern,
 } from './forms.ts';
@@ -59,12 +57,6 @@ describe('netlifyForms', () => {
 		);
 		assert.ok(field && 'name' in field);
 		assert.equal(field.name, 'show-name');
-	});
-
-	it('knows which forms are Netlify forms', () => {
-		assert.ok(isNetlifyForm('contact'));
-		assert.ok(!isNetlifyForm('donate'));
-		assert.ok(!isNetlifyForm('toString'));
 	});
 });
 
@@ -126,28 +118,6 @@ describe('formSchema', () => {
 
 	it('rejects vague button text', () => {
 		bad(formSchema, { ...form, submit: 'Click here' });
-	});
-});
-
-describe('duplicateForms', () => {
-	it('allows each form once', () => {
-		assert.deepEqual(
-			duplicateForms([
-				{ id: 'contact', forms: ['contact'] },
-				{ id: 'donate', forms: ['donate'] },
-				{ id: 'other', forms: ['donate'] },
-			]),
-			[],
-		);
-	});
-
-	it('reports a form on two pages', () => {
-		const errors = duplicateForms([
-			{ id: 'contact', forms: ['contact'] },
-			{ id: 'about', forms: ['contact'] },
-		]);
-		assert.equal(errors.length, 1);
-		assert.match(errors[0]!, /contact, about/);
 	});
 });
 

@@ -10,8 +10,7 @@ import type { ComponentProps } from 'astro/types';
 import { Image } from 'astro:assets';
 import Icon from '~/components/icon.astro';
 import { telHref } from '~/config';
-import type { SectionBackground } from '~/lib/section-background';
-import Section from './section.astro';
+import Section, { type SectionBackground } from './section.astro';
 
 interface Props {
 	name: string;
@@ -25,6 +24,9 @@ interface Props {
 		src: Exclude<ComponentProps<typeof Image>['src'], string | Promise<any>>;
 		alt: string;
 	};
+	/**
+	 * Phone formatted like 410-534-1033. Shown as tap-to-call.
+	 */
 	phone: string;
 	email?: string;
 	heading?: string;

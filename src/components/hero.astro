@@ -1,5 +1,11 @@
 ---
 /**
+ * The hero is the most prominent element on the site. It is reserved for
+ * landing pages, whose job is to (move a visitor to act (currently the home
+ * page and Tikva House). Every other page, including section overviews like
+ * About, uses the plain header: adding a hero to an ordinary page weakens the
+ * pages that rely on it.
+ *
  * The landing-page header (see `hierarchy.hero`): display heading, lead, up to
  * two buttons and a quiet link in one row, and a photo or illustration
  * beside the text when there is one (an illustration is hidden when narrow).
@@ -31,7 +37,19 @@ interface Props {
 		label: string;
 		href: string;
 	};
+	/**
+	 * Program logo
+	 *
+	 * Shown above the heading. Omit on pages about JCN as a whole; the site
+	 * header already shows the JCN logo.
+	 */
 	brand?: 'tikva-house';
+	/**
+	 * Photo or illustration shown beside the text in a 4:3 frame.
+	 *
+	 * Illustrations (svg files) are hidden on narrow screens. Omit for a
+	 * text-only hero.
+	 */
 	image?: {
 		src: Exclude<ComponentProps<typeof Image>['src'], string | Promise<any>>;
 		alt: string;

@@ -12,15 +12,28 @@
  */
 import Icon from '~/components/icon.astro';
 import Phosphor from '~/components/phosphor.astro';
-import type { SectionBackground } from '~/lib/section-background';
-import Section from './section.astro';
+import Section, { type SectionBackground } from './section.astro';
 
 type CardItem = {
 	title: string;
 	text: string;
+	/**
+	 * A Phosphor icon name in kebab-case, e.g. "heartbeat", "house", "hand-heart".
+	 *
+	 * @see https://phosphoricons.com
+	 */
 	icon?: string;
+	/**
+	 * Where the card leads. Omit if nowhere.
+	 */
 	link?: {
 		href: string;
+
+		/**
+		 * Omit to make the card's title the link; that is usually enough. Add
+		 * a label only when it says more than the title, e.g. title
+		 * "Volunteer", label "Sign up for a shift".
+		 */
 		label?: string;
 	};
 };
@@ -28,7 +41,11 @@ type CardItem = {
 interface Props {
 	heading?: string;
 	intro?: string;
+	/** 2 - 6 items */
 	items: CardItem[];
+	/**
+	 * Shown below the cards, e.g. "See all services"
+	 */
 	link?: {
 		label: string;
 		href: string;
