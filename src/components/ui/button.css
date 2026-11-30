@@ -6,7 +6,7 @@
 	min-block-size: 44px;
 
 	padding-inline: var(--space-m);
-	border: 1.5px solid transparent;
+	border: 1px solid transparent;
 	border-radius: var(--radius-m);
 
 	text-decoration: none;

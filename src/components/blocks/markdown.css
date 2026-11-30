@@ -34,7 +34,7 @@
 	}
 
 	:is(ul, ol) {
-		padding-inline-start: 1.25em;
+		padding-inline-start: 2.5ch;
 	}
 
 	li {
