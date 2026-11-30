@@ -33,27 +33,6 @@
 		margin-block-start: var(--space-xs);
 	}
 
-	:is(h2, h3, h4) {
-		font-family: var(--font-family-heading);
-		line-height: var(--leading-tight, 1.2);
-		text-wrap: balance;
-	}
-
-	h2 {
-		font-size: var(--font-size-2xl);
-		font-weight: var(--font-weight-semibold);
-	}
-
-	h3 {
-		font-size: var(--font-size-xl);
-		font-weight: var(--font-weight-medium);
-	}
-
-	h4 {
-		font-size: var(--font-size-l);
-		font-weight: var(--font-weight-medium);
-	}
-
 	:is(ul, ol) {
 		padding-inline-start: 1.25em;
 	}

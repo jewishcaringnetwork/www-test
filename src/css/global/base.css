@@ -18,12 +18,6 @@ body {
 	outline-offset: var(--outline-offset, var(--outline-size));
 }
 
-p {
-	line-height: var(--leading-normal, 1.5);
-	overflow-wrap: break-word;
-	text-wrap: pretty;
-}
-
 a {
 	color: var(--color-text-link);
 	text-underline-offset: 0.15em;
