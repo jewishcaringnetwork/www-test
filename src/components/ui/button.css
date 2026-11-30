@@ -111,6 +111,8 @@
 	&:hover:not(:disabled):not([aria-disabled='true']),
 	&[data-state='hover'] {
 		background: rgba(255, 255, 255, 0.12);
+		border-color: var(--color-neutral-0);
+		color: var(--color-text-on-brand);
 	}
 
 	&:disabled,
