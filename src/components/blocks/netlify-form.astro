@@ -151,11 +151,6 @@ const groupId = (group: FormGroup) =>
 		--stack-gap: var(--space-l);
 
 		max-inline-size: 40rem;
-		padding: var(--space-xl);
-
-		@media (max-width: 48rem) {
-			padding: var(--space-m);
-		}
 	}
 
 	.form-header {
@@ -272,7 +267,7 @@ const groupId = (group: FormGroup) =>
 
 <Section type="form" background={background} aria-labelledby={headingId}>
 	<div class="layout">
-		<div class="netlify-form | card stack">
+		<div class="netlify-form | card stack" data-size="large">
 			{(props.heading || props.intro) && (
 				<div class="form-header | stack">
 					{props.heading && (
