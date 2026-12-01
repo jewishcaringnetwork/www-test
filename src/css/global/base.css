@@ -6,6 +6,11 @@
 :root {
 	/* a11y constant: tap-target minimum */
 	--tap-target: 44px;
+	--gutter: var(--space-l);
+
+	@media (max-width: 60rem) {
+		--gutter: var(--space-s);
+	}
 }
 
 body {

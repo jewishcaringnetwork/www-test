@@ -15,7 +15,7 @@ import { footerLinks, legalLinks, org, site, telHref } from '~/config';
 		--stack-gap: var(--space-xl);
 
 		padding-block: var(--space-2xl) var(--space-l);
-		padding-inline: var(--space-l);
+		padding-inline: var(--gutter);
 	}
 
 	.columns {
@@ -98,12 +98,6 @@ import { footerLinks, legalLinks, org, site, telHref } from '~/config';
 	@media (max-width: 53.75rem) {
 		.columns {
 			grid-template-columns: minmax(0, 1fr);
-		}
-	}
-
-	@media (max-width: 60rem) {
-		.inner {
-			padding-inline: var(--space-s);
 		}
 	}
 </style>

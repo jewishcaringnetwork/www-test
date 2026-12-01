@@ -35,11 +35,10 @@
 	--stack-gap: var(--space-xs);
 
 	padding-block-start: var(--space-2xl);
-	padding-inline: var(--space-l);
+	padding-inline: var(--gutter);
 
 	@media (max-width: 60rem) {
 		padding-block-start: var(--space-xl);
-		padding-inline: var(--space-s);
 	}
 
 	:is(h1, p) {
