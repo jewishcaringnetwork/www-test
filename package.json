@@ -8,7 +8,9 @@
 		"dev": "astro dev",
 		"build": "astro build",
 		"preview": "astro build && astro preview",
-		"test": "node --test",
+		"test": "node --test src/",
+		"test:visual": "playwright test",
+		"test:visual:update": "playwright test --update-snapshots",
 		"lint": "\"$npm_execpath\" run lint:fmt && \"$npm_execpath\" run lint:tokens && \"$npm_execpath\" run lint:types",
 		"lint:fmt": "dprint check",
 		"lint:tokens": "sugarcube lint",
@@ -25,6 +27,7 @@
 	},
 	"devDependencies": {
 		"@astrojs/ts-content-mapper": "^0.2.0",
+		"@playwright/test": "^1.65.2",
 		"@sugarcube-sh/cli": "^0.1.28",
 		"@sugarcube-sh/vite": "^0.1.28",
 		"@types/node": "^26.6.6",
