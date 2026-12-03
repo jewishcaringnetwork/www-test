@@ -2,5 +2,9 @@
 	"name": "Rabbi Chaim Schwartz",
 	"role": "CEO",
 	"group": "leadership",
+	"photo": {
+		"src": "../images/people/chaim-schwartz.jpg",
+		"alt": "Portrait of Rabbi Chaim Schwartz"
+	},
 	"order": 1
 }

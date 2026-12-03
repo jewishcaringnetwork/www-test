@@ -1,5 +1,9 @@
 {
 	"name": "Mosi Truehaft",
 	"group": "board",
+	"photo": {
+		"src": "../images/people/mosi-truehaft.jpg",
+		"alt": "Portrait of Mosi Truehaft"
+	},
 	"order": 6
 }

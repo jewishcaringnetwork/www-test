@@ -2,5 +2,9 @@
 	"name": "Keren Traub",
 	"role": "Co-Founder",
 	"group": "leadership",
+	"photo": {
+		"src": "../images/people/keren-traub.jpg",
+		"alt": "Portrait of Keren Traub"
+	},
 	"order": 2
 }

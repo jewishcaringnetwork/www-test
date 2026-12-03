@@ -2,5 +2,9 @@
 	"name": "Miriam Gould",
 	"role": "Finance Manager",
 	"group": "staff",
+	"photo": {
+		"src": "../images/people/miriam-gould.jpg",
+		"alt": "Portrait of Miriam Gould"
+	},
 	"order": 1
 }

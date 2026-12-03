@@ -1,5 +1,9 @@
 {
 	"name": "Yaakov Lipnitsky",
 	"group": "board",
+	"photo": {
+		"src": "../images/people/yaakov-lipnitsky.jpg",
+		"alt": "Portrait of Yaakov Lipnitsky"
+	},
 	"order": 2
 }

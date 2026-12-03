@@ -1,5 +1,9 @@
 {
 	"name": "Dr. Zipora Schorr",
 	"group": "board",
+	"photo": {
+		"src": "../images/people/zipora-schorr.jpg",
+		"alt": "Portrait of Dr. Zipora Schorr"
+	},
 	"order": 4
 }

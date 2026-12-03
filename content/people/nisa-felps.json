@@ -1,5 +1,9 @@
 {
 	"name": "Nisa Felps",
 	"group": "board",
+	"photo": {
+		"src": "../images/people/nisa-felps.jpg",
+		"alt": "Portrait of Nisa Felps"
+	},
 	"order": 0
 }

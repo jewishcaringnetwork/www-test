@@ -1,5 +1,9 @@
 {
 	"name": "Sora Wolasky",
 	"group": "board",
+	"photo": {
+		"src": "../images/people/sora-wolasky.jpg",
+		"alt": "Portrait of Sora Wolasky"
+	},
 	"order": 7
 }

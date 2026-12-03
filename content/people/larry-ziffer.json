@@ -1,6 +1,10 @@
 {
-	"name": "Larry Ziffer",
+	"name": "Rabbi Larry Ziffer",
 	"role": "Advisory",
 	"group": "board",
+	"photo": {
+		"src": "../images/people/larry-ziffer.jpg",
+		"alt": "Portrait of Rabbi Larry Ziffer"
+	},
 	"order": 8
 }
