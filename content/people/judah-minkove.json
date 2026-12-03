@@ -1,5 +1,9 @@
 {
 	"name": "Dr. Judah Minkove",
 	"group": "board",
+	"photo": {
+		"src": "../images/people/judah-minkove.jpg",
+		"alt": "Portrait of Dr. Judah Minkove"
+	},
 	"order": 3
 }

@@ -1,5 +1,9 @@
 {
 	"name": "Dr. Mark Krasna",
 	"group": "board",
+	"photo": {
+		"src": "../images/people/mark-krasna.jpg",
+		"alt": "Portrait of Dr. Mark Krasna"
+	},
 	"order": 1
 }
