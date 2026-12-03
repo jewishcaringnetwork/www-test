@@ -4,12 +4,13 @@ import Cards from '~/components/blocks/cards.astro';
 import Cta from '~/components/blocks/cta.astro';
 import Impact from '~/components/blocks/impact.astro';
 import Hero from '~/components/hero.astro';
+import { site } from '~/config';
 import Layout from '~/layouts/base.astro';
 ---
 
 <Layout
 	title={false}
-	description="Free, long-term, family-centered support for Jewish families facing serious illness in Baltimore and beyond."
+	description={site.description}
 >
 	<Hero
 		heading="Caring for the whole family, for as long as it takes"
