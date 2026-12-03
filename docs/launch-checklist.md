@@ -18,6 +18,8 @@ done separately afterwards.
 - [ ] Accessibility pass: the manual checklist in
       jewishcaringnetwork/www-test#67 (keyboard, screen reader, zoom and reflow,
       alt text).
+- [ ] Custom donation form replaces the Admire embed, so Tikva House gifts go
+      to their own bank account: jewishcaringnetwork/www-test#40
 - [ ] Lighthouse performance on Home, Tikva House and Donate.
 - [ ] Client signs off on v1 at the Netlify URL.
 
@@ -33,7 +35,7 @@ done separately afterwards.
       a day ahead.
 - [ ] Add the custom domain in Netlify and confirm SSL is issued.
 - [ ] Forms tested end to end in production.
-- [ ] Donate embed tested in production.
+- [ ] Donation form tested in production.
 - [ ] Redirects spot-checked on the live domain.
 - [ ] Old hosting kept running for 2 weeks as a fallback.
 
