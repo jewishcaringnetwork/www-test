@@ -1,8 +1,8 @@
 ## IDE
-.vscode/
+.vscode
 !.vscode/extensions.json
-.idea/
-.zed/
+.idea
+.zed
 
 ## Secrets
 .env
@@ -10,9 +10,9 @@
 .env.*.local
 
 ## Generated
-node_modules/
-dist/
-.astro/
-.netlify/
-/tests/visual/*-snapshots/
-/test-results/
+node_modules
+dist
+.astro
+.netlify
+/tests/visual/*-snapshots
+/test-results
