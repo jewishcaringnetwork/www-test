@@ -37,7 +37,6 @@
 
 	/* Same edges as the page header and hero */
 	> .container {
-		--container-size: 75rem;
 		--stack-gap: var(--space-l);
 
 		padding-inline: var(--gutter);
@@ -50,14 +49,6 @@
 		> .section-header + * {
 			--stack-gap: var(--space-m);
 		}
-	}
-
-	/*
-	 * Reading measure: 2.5 to 3 lowercase alphabets per line. One alphabet of
-	 * the body font (system-ui) is about 22ch, so 60ch is about 2.7.
-	 */
-	&[data-narrow] > .container > * {
-		max-inline-size: 60ch;
 	}
 }
 

@@ -16,7 +16,13 @@ interface Props {
 const { background } = Astro.props;
 ---
 
-<Section type="prose" background={background} narrow>
+<style>
+	.markdown {
+		max-inline-size: var(--measure-prose);
+	}
+</style>
+
+<Section type="prose" background={background}>
 	<div class="markdown" dir="auto">
 		<slot />
 	</div>

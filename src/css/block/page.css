@@ -5,6 +5,7 @@
  */
 
 .page {
+	--container-size: var(--measure-wide);
 	--stack-gap: var(--space-2xl);
 
 	padding-block-end: var(--space-3xl);
@@ -13,6 +14,15 @@
 		--stack-gap: var(--space-xl);
 
 		padding-block-end: var(--space-2xl);
+	}
+
+	&[data-measure='prose'] {
+		/*
+		 * Reading measure: 2.5 to 3 lowercase alphabets per line.
+		 * Using `rem` instead of `ch`, since `post.astro` bumps the prose font-size,
+		 * so `ch` units become mismatched between the post header and content.
+		 */
+		--container-size: calc(var(--measure-prose) + 2 * var(--gutter));
 	}
 
 	/*
@@ -31,7 +41,6 @@
  */
 
 .page-header {
-	--container-size: 75rem;
 	--stack-gap: var(--space-xs);
 
 	padding-block-start: var(--space-2xl);
