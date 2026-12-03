@@ -6,7 +6,7 @@
  */
 
 h1, h2, h3, .text-display, .text-h1, .text-h2, .text-h3 {
-	color: var(--color-text-brand);
+	color: var(--color-text-accent);
 	font-family: var(--font-family-heading);
 	line-height: var(--leading-tight, 1.2);
 	overflow-wrap: break-word;

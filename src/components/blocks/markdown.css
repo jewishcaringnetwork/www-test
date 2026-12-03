@@ -47,7 +47,7 @@
 	}
 
 	li::marker {
-		color: var(--color-text-brand);
+		color: var(--color-text-accent);
 	}
 
 	/* Long lists of short items (Services, amenities) read faster in columns */

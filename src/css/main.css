@@ -4,6 +4,7 @@
 @import '@kochav/css/composition/index.css' layer(composition);
 @import '@kochav/css/utility/index.css' layer(utility);
 
+@import './global/tokens.css' layer(global);
 @import './global/base.css' layer(global);
 @import './global/text.css' layer(global);
 @import './utility/container.css' layer(utility);

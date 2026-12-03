@@ -7,7 +7,6 @@ import { footerLinks, legalLinks, org, site, telHref } from '~/config';
 <style>
 	footer {
 		background: var(--color-blue-900);
-		color: var(--color-text-on-brand);
 	}
 
 	.inner {
@@ -28,11 +27,10 @@ import { footerLinks, legalLinks, org, site, telHref } from '~/config';
 		--stack-gap: var(--space-m);
 		--stack-halign: start;
 		--rating-size: 72px;
-		--rating-star: var(--color-brand-gold);
 
 		p {
 			max-inline-size: 24rem;
-			color: var(--color-blue-100);
+			color: var(--color-text-muted);
 		}
 	}
 
@@ -49,31 +47,32 @@ import { footerLinks, legalLinks, org, site, telHref } from '~/config';
 		--stack-gap: var(--space-2xs);
 	}
 
+	.links a {
+		text-decoration: none;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+
+	a {
+		&:hover {
+			color: var(--color-gold-100);
+		}
+	}
+
 	address {
 		--stack-gap: var(--space-xs);
 
 		font-style: normal;
 	}
 
-	a {
-		color: var(--color-text-on-brand);
-		text-decoration: none;
-
-		&:hover {
-			color: var(--color-gold-100);
-			text-decoration: underline;
-		}
-
-		&:focus-visible {
-			--outline-color: var(--color-brand-gold);
-		}
-	}
-
 	address a {
-		text-decoration: underline;
-		text-decoration-color: rgb(255 255 255 / 0.35);
+		text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
 
-		&:hover {
+		&:hover,
+		&:focus-visible {
+			text-decoration: underline;
 			text-decoration-color: currentColor;
 		}
 	}
@@ -83,8 +82,8 @@ import { footerLinks, legalLinks, org, site, telHref } from '~/config';
 		--repel-valign: start;
 
 		padding-block-start: var(--space-m);
-		border-top: 1px solid rgb(255 255 255 / 0.16);
-		color: var(--color-blue-100);
+		border-top: 1px solid var(--color-border-subtle);
+		color: var(--color-text-muted);
 
 		p {
 			max-inline-size: 46rem;
@@ -102,7 +101,7 @@ import { footerLinks, legalLinks, org, site, telHref } from '~/config';
 	}
 </style>
 
-<footer>
+<footer data-scheme="brand">
 	<div class="inner | stack container">
 		<div class="columns">
 			<div class="brand | stack">

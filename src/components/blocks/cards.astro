@@ -82,6 +82,7 @@ const { background, ...props } = Astro.props;
 		inline-size: 3rem;
 		aspect-ratio: 1;
 		border-radius: var(--radius-full);
+		/* TODO: the next 2 lines should use semantic tokens */
 		background: var(--color-blue-50);
 		color: var(--color-brand-blue);
 	}
@@ -92,7 +93,7 @@ const { background, ...props } = Astro.props;
 	}
 
 	.text {
-		color: var(--color-text-secondary);
+		color: var(--color-text-muted);
 	}
 
 	.label {

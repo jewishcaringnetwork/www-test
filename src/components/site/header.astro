@@ -57,7 +57,7 @@ const menuId = (i: number, prefix: string) => `${prefix}-menu-${i}`;
 		border: 0;
 		border-radius: var(--radius-m);
 		background: transparent;
-		color: var(--color-text-primary);
+		color: var(--color-text);
 		font-family: var(--font-family-heading);
 		font-size: var(--font-size-m);
 		font-weight: var(--font-weight-medium);
@@ -66,8 +66,8 @@ const menuId = (i: number, prefix: string) => `${prefix}-menu-${i}`;
 
 		&:hover,
 		&[aria-expanded='true'] {
-			background: var(--color-blue-50);
-			color: var(--color-brand-blue);
+			background: var(--color-surface-interactive-subtle);
+			color: var(--color-text-interactive-hover);
 		}
 	}
 
@@ -102,12 +102,12 @@ const menuId = (i: number, prefix: string) => `${prefix}-menu-${i}`;
 		display: block;
 		padding: 0.625rem var(--space-xs);
 		border-radius: var(--radius-m);
-		color: var(--color-text-primary);
+		color: var(--color-text);
 		text-decoration: none;
 
 		&:hover {
-			background: var(--color-blue-50);
-			color: var(--color-blue-700);
+			background: var(--color-surface-interactive-subtle);
+			color: var(--color-text-interactive-hover);
 		}
 	}
 
@@ -117,7 +117,7 @@ const menuId = (i: number, prefix: string) => `${prefix}-menu-${i}`;
 		justify-content: space-between;
 		gap: var(--space-2xs);
 		padding-block: var(--space-xs);
-		color: var(--color-brand-blue);
+		color: var(--color-text-interactive);
 		font-family: var(--font-family-heading);
 		font-weight: var(--font-weight-medium);
 	}
@@ -133,7 +133,7 @@ const menuId = (i: number, prefix: string) => `${prefix}-menu-${i}`;
 		border: 1px solid var(--color-border-subtle);
 		border-radius: var(--radius-m);
 		background: var(--color-surface-raised);
-		color: var(--color-text-primary);
+		color: var(--color-text);
 		cursor: pointer;
 
 		.icon-close {
@@ -159,7 +159,7 @@ const menuId = (i: number, prefix: string) => `${prefix}-menu-${i}`;
 		display: flex;
 		flex-direction: column;
 		overflow-y: auto;
-		background: var(--color-surface-page);
+		background: var(--color-surface);
 
 		&[hidden] {
 			display: none;
@@ -183,7 +183,7 @@ const menuId = (i: number, prefix: string) => `${prefix}-menu-${i}`;
 		padding-inline: var(--space-3xs);
 		border: 0;
 		background: transparent;
-		color: var(--color-text-primary);
+		color: var(--color-text);
 		font-family: var(--font-family-heading);
 		font-size: var(--font-size-l);
 		font-weight: var(--font-weight-medium);
@@ -192,7 +192,7 @@ const menuId = (i: number, prefix: string) => `${prefix}-menu-${i}`;
 		cursor: pointer;
 
 		&[aria-expanded='true'] {
-			color: var(--color-brand-blue);
+			color: var(--color-text-interactive);
 		}
 	}
 
@@ -206,18 +206,18 @@ const menuId = (i: number, prefix: string) => `${prefix}-menu-${i}`;
 		margin-block-end: var(--space-xs);
 		padding-block: var(--space-3xs);
 		padding-inline-start: var(--space-xs);
-		border-inline-start: 3px solid var(--color-brand-gold);
+		border-inline-start: 3px solid var(--color-border-subtle);
 
 		a {
 			display: flex;
 			align-items: center;
 			min-block-size: var(--tap-target);
-			color: var(--color-text-primary);
+			color: var(--color-text);
 			text-decoration: none;
 		}
 
 		.m-overview {
-			color: var(--color-brand-blue);
+			color: var(--color-text-interactive);
 			font-family: var(--font-family-heading);
 			font-weight: var(--font-weight-medium);
 		}
@@ -232,11 +232,12 @@ const menuId = (i: number, prefix: string) => `${prefix}-menu-${i}`;
 		background: var(--color-surface-sunken);
 
 		.support-label {
-			color: var(--color-text-secondary);
+			color: var(--color-text-muted);
 		}
 
 		.support-phone {
-			color: var(--color-brand-blue);
+			/* TODO: Needs this? */
+			color: var(--color-text-interactive);
 			text-decoration: none;
 		}
 	}

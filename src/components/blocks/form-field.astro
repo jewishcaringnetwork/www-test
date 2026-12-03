@@ -66,11 +66,11 @@ const control = {
 	}
 
 	.hint {
-		color: var(--color-text-secondary);
+		color: var(--color-text-muted);
 	}
 
 	.optional {
-		color: var(--color-text-secondary);
+		color: var(--color-text-muted);
 		font-weight: var(--font-weight-regular, 400);
 	}
 
@@ -83,7 +83,7 @@ const control = {
 		border: 1px solid var(--color-border-strong);
 		border-radius: var(--radius-m);
 		background: var(--color-surface-raised);
-		color: var(--color-text-primary);
+		color: var(--color-text);
 		font: inherit;
 		/* Keep the label and error in view under the sticky header */
 		scroll-margin-block-start: 10rem;
@@ -125,14 +125,14 @@ const control = {
 				content: '';
 				inline-size: 0.75rem;
 				block-size: 0.75rem;
-				background: var(--color-text-on-brand);
+				background: var(--color-on-interactive);
 				clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
 				transform: scale(0);
 			}
 
 			&:checked {
-				border-color: var(--color-brand-blue);
-				background: var(--color-brand-blue);
+				border-color: var(--color-surface-interactive);
+				background: var(--color-surface-interactive);
 
 				&::before {
 					transform: scale(1);
