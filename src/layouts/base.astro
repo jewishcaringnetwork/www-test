@@ -8,7 +8,15 @@ import Footer from '~/components/site/footer.astro';
 import Head, { type Props as HeadProps } from '~/components/site/head.astro';
 import Header from '~/components/site/header.astro';
 
-export interface Props extends HeadProps {}
+export interface Props extends HeadProps {
+	/**
+	 * Max width of the content
+	 * @default 'wide'
+	 */
+	measure?: 'prose' | 'wide';
+}
+
+const { measure, ...props } = Astro.props;
 ---
 
 <style>
@@ -40,14 +48,14 @@ export interface Props extends HeadProps {}
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="text-scale" content="scale" />
-		<Head {...Astro.props} />
+		<Head {...props} />
 	</head>
 	<body>
 		<a class="skip-link" href="#main">Skip to content</a>
 		<div id="root" class="cover">
 			<Banner />
 			<Header />
-			<main id="main" class="page | stack" data-grow>
+			<main id="main" class="page | stack" data-measure={measure} data-grow>
 				<slot />
 			</main>
 			<Footer />

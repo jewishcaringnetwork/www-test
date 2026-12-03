@@ -84,13 +84,14 @@ const { title, heading, lead, description, items, empty } = Astro.props;
 	{heading}
 	{lead}
 	{description}
+	measure="prose"
 >
 	{items.length === 0 && (
 		<p class="empty | text-large" slot="header.after">{empty}</p>
 	)}
 
 	{items.length > 0 && (
-		<Section type="list" narrow>
+		<Section type="list">
 			<ul role="list" class="entries | stack">
 				{items.map((item) => (
 					<li>

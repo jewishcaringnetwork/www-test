@@ -81,13 +81,14 @@ const { title, lead, date, byline, back, next } = Astro.props;
 	description={lead}
 	{lead}
 	article={{ published: date, section: back.label }}
+	measure="prose"
 >
 	<ActionLink slot="header.before" class="text-small" {...back} arrow="start" />
 	<p slot="header.after" class="meta | cluster text-small" dir="auto">
 		{byline && <span>{byline}</span>}
 		<time datetime={isoDate(date)}>{longDate(date)}</time>
 	</p>
-	<Section type="post" narrow class="text-large">
+	<Section type="post" class="text-large">
 		<div class="markdown" dir="auto">
 			<slot />
 		</div>

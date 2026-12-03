@@ -8,6 +8,9 @@
 	--tap-target: 44px;
 	--gutter: var(--space-l);
 
+	--measure-wide: 75rem;
+	--measure-prose: 40rem;
+
 	@media (max-width: 60rem) {
 		--gutter: var(--space-s);
 	}

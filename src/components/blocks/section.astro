@@ -21,8 +21,6 @@ interface Props extends HTMLAttributes<'section'> {
 	background?: SectionBackground;
 	heading?: string;
 	intro?: string;
-	/** Narrow measure for reading text (prose) instead of the full grid. */
-	narrow?: boolean;
 }
 
 const {
@@ -30,7 +28,6 @@ const {
 	background = 'paper',
 	heading,
 	intro,
-	narrow,
 	class: cn,
 	...rest
 } = Astro.props;
@@ -49,7 +46,6 @@ const id = heading
 	data-block={type}
 	data-scheme={background === 'blue' ? 'brand' : undefined}
 	data-background={background}
-	data-narrow={narrow}
 	aria-labelledby={id}
 	{...rest}
 >
