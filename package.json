@@ -18,11 +18,11 @@
 		"format": "dprint fmt"
 	},
 	"dependencies": {
-		"@astrojs/sitemap": "^3.7.6",
+		"@astrojs/sitemap": "^3.7.7",
 		"@fontsource-variable/signika": "^5.3.0",
-		"@kochav/css": "^1.1.1",
+		"@kochav/css": "^1.1.2",
 		"@phosphor-icons/core": "^2.1.1",
-		"astro": "^7.4.13",
+		"astro": "^7.4.14",
 		"satteri": "^0.11.7"
 	},
 	"devDependencies": {
@@ -30,8 +30,8 @@
 		"@playwright/test": "^1.65.2",
 		"@sugarcube-sh/cli": "^0.1.28",
 		"@sugarcube-sh/vite": "^0.1.28",
-		"@types/node": "^26.6.6",
-		"dprint": "^0.65.0",
+		"@types/node": "^26.6.11",
+		"dprint": "^0.66.1",
 		"typescript": "7.1.0-beta"
 	},
 	"packageManager": "pnpm@12.18.0"

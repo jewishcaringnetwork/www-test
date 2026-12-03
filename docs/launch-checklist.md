@@ -11,10 +11,10 @@ done separately afterwards.
 ## Ready
 
 - [ ] Everything in the "v1: ready to go live" milestone is closed.
-- [ ] Prototype-only code removed: jewishcaringnetwork/www-test#35
-- [ ] Redirect map from every old WordPress URL to its new page:
+- [x] Prototype-only code removed: jewishcaringnetwork/www-test#35
+- [x] Redirect map from every old WordPress URL to its new page:
       jewishcaringnetwork/www-test#34
-- [ ] Titles, meta descriptions, OG image and favicon on every page.
+- [x] Titles, meta descriptions, OG image and favicon on every page.
 - [ ] Accessibility pass: the manual checklist in
       jewishcaringnetwork/www-test#67 (keyboard, screen reader, zoom and reflow,
       alt text).
