@@ -1,8 +1,8 @@
 <svg
 	xmlns="http://www.w3.org/2000/svg"
-	viewBox="0 0 800 600"
-	width="800"
-	height="600"
+	viewBox="64 48 672 504"
+	width="672"
+	height="504"
 >
 	<!-- Home hero illustration: the JCN mark with meal, home and care icons. Colors are the brand tokens (src/tokens/palette.json). No text: words go in the hero's heading and lead. -->
 	<defs>
@@ -20,7 +20,7 @@
 			<stop offset="1" stop-color="#fbefc6" stop-opacity="0" />
 		</radialGradient>
 	</defs>
-	<circle cx="590" cy="190" r="190" fill="url(#glow)" />
+	<circle cx="570" cy="214" r="166" fill="url(#glow)" />
 	<g filter="url(#lift)"><circle cx="400" cy="300" r="216" fill="#ffffff" /></g>
 	<circle
 		cx="400"
