@@ -42,13 +42,13 @@
 				"$value": "{color.neutral.900}",
 				"$description": "Default text and headings on light surfaces (16:1 on surface.page)."
 			},
-			"heading": {
-				"$value": "{color.brand.blue}",
-				"$description": "Section and card headings, list markers (7.5:1 on white). On section.blue it becomes text.on-brand."
-			},
 			"secondary": {
 				"$value": "{color.neutral.600}",
 				"$description": "Supporting text: descriptions, metadata, captions (6.3:1 on surface.page)."
+			},
+			"brand": {
+				"$value": "{color.brand.blue}",
+				"$description": "Headings, list markers (7.5:1 on white). On section.blue it becomes text.on-brand."
 			},
 			"subtle": {
 				"$value": "{color.neutral.500}",

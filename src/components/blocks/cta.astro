@@ -1,5 +1,10 @@
 ---
 /**
+ * A call-to-action band for one of the page's main asks (give, volunteer, get
+ * support). At most two per page, one brand and one subtle: more bands compete
+ * with each other. Not for incidental actions: for those, use a link inside
+ * prose.
+ *
  * A call-to-action band for one of the page's main asks (`hierarchy.cta`):
  * a large `.card` (src/css/block/card.css) with the heading and text, then
  * the buttons below them.
@@ -10,25 +15,33 @@
  * - `subtle`: the plain white card, a smaller heading and ordinary buttons,
  *   for support or a second ask.
  */
-import type { CollectionEntry } from 'astro:content';
-import Button from '~/components/button.astro';
-import type { SectionBackground } from '~/lib/section-background';
-import Section from './section.astro';
 
-type Block = Extract<
-	CollectionEntry<'pages'>['data']['blocks'][number],
-	{ type: 'cta' }
->;
+import type { ComponentProps } from 'astro/types';
+import Button from '~/components/ui/button.astro';
+import Section, { type SectionBackground } from './section.astro';
+
+type ActionItem = {
+	label: string;
+	variant: ComponentProps<typeof Button>['variant'];
+	href: string;
+};
 
 interface Props {
-	block: Block;
-	background: SectionBackground;
+	/**
+	 * - brand: colored band for the main ask
+	 * - subtle: quieter, e.g. for support or a secondary ask.
+	 */
+	tone: 'brand' | 'subtle';
+	heading: string;
+	text?: string;
+	actions: [ActionItem] | [ActionItem, ActionItem];
+	background?: SectionBackground;
 }
 
-const { block, background } = Astro.props;
-const brand = block.tone === 'brand';
+const { background, ...props } = Astro.props;
+const brand = props.tone === 'brand';
 const id = `cta-${
-	block.heading.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')
+	props.heading.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')
 }`;
 ---
 
@@ -59,23 +72,23 @@ const id = `cta-${
 </style>
 
 <Section type="cta" background={background} aria-labelledby={id}>
-	<div class="band | card stack" data-size="large" data-tone={block.tone}>
+	<div class="band | card stack" data-size="large" data-tone={props.tone}>
 		<div class="copy | stack">
 			<h2
 				id={id}
 				class:list={[brand ? 'text-h2' : 'text-h3']}
 				dir="auto"
 			>
-				{block.heading}
+				{props.heading}
 			</h2>
-			{block.text && (
+			{props.text && (
 				<p class:list={['text', brand && 'text-large']} dir="auto">
-					{block.text}
+					{props.text}
 				</p>
 			)}
 		</div>
 		<div class="do | cluster">
-			{block.actions.map((action) => (
+			{props.actions.map((action) => (
 				<Button
 					href={action.href}
 					variant={action.variant}

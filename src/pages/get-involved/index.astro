@@ -1,0 +1,48 @@
+---
+import Cards from '~/components/blocks/cards.astro';
+import Prose from '~/components/blocks/prose.astro';
+import Layout from '~/layouts/page.astro';
+---
+
+<Layout
+	title="Get Involved"
+	description="Volunteer with the Jewish Caring Network or make a gift, and help Jewish families facing serious illness in Baltimore and beyond."
+	lead="JCN runs on the kindness of our community. There’s a place for everyone."
+>
+	<Cards
+		items={[
+			{
+				title: 'Volunteer',
+				text:
+					'Cook and deliver meals, visit in the hospital, mentor children, or help at Tikva House and our events.',
+				icon: 'hand-heart',
+				link: {
+					href: '/get-involved/volunteer',
+				},
+			},
+			{
+				title: 'Donate',
+				text:
+					'Every gift reaches a family facing serious illness — through meals, care, respite or a home at Tikva House.',
+				icon: 'hand-coins',
+				link: {
+					href: '/donate',
+				},
+			},
+		]}
+	/>
+	<Prose>
+		<h2 class="text-h2">Where your gift goes</h2>
+		<ul>
+			<li>
+				Shabbos meals and holiday packages for families at home and in the
+				hospital
+			</li>
+			<li>Nursing and respite care when insurance isn’t enough</li>
+			<li>Tutoring, camp, birthdays and outings for children</li>
+			<li>
+				Kosher hospitality at Tikva House for families traveling for treatment
+			</li>
+		</ul>
+	</Prose>
+</Layout>

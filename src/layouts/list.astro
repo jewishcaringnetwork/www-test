@@ -17,9 +17,8 @@
  * header, so it reads as the end of the intro rather than a stray section.
  */
 import Section from '~/components/blocks/section.astro';
-import Header from '~/components/header.astro';
 import { isoDate, longDate } from '~/lib/date';
-import Layout from './base.astro';
+import Layout from './page.astro';
 
 export interface ListItem {
 	href: string;
@@ -44,7 +43,7 @@ interface Props {
 	empty: string;
 }
 
-const { title, heading, lead, description, ignore, items, empty } = Astro.props;
+const { title, heading, lead, description, items, empty } = Astro.props;
 ---
 
 <style>
@@ -80,10 +79,16 @@ const { title, heading, lead, description, ignore, items, empty } = Astro.props;
 	}
 </style>
 
-<Layout title={title} description={description} ignore={ignore}>
-	<Header header={{ type: 'header', heading, lead }} title={title}>
-		{items.length === 0 && <p class="empty | text-large" dir="auto">{empty}</p>}
-	</Header>
+<Layout
+	{title}
+	{heading}
+	{lead}
+	{description}
+>
+	{items.length === 0 && (
+		<p class="empty | text-large" slot="header.after">{empty}</p>
+	)}
+
 	{items.length > 0 && (
 		<Section type="list" narrow>
 			<ul role="list" class="entries | stack">

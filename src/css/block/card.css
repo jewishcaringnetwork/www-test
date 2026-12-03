@@ -39,7 +39,7 @@
 	--stack-gap: var(--space-xs);
 	--color-text-primary: var(--color-neutral-900);
 	--color-text-secondary: var(--color-neutral-600);
-	--color-text-heading: var(--color-brand-blue);
+	--color-text-brand: var(--color-brand-blue);
 	--color-text-link: var(--color-brand-blue);
 	--color-focus-ring: var(--color-blue-400);
 
@@ -62,7 +62,7 @@
 	&[data-tone='brand'] {
 		--color-text-primary: var(--color-text-on-brand);
 		--color-text-secondary: var(--color-text-on-brand-secondary);
-		--color-text-heading: var(--color-text-on-brand);
+		--color-text-brand: var(--color-text-on-brand);
 		--color-text-link: var(--color-text-link-on-brand);
 		--color-focus-ring: var(--color-brand-gold);
 

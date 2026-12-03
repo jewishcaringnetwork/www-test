@@ -1,0 +1,94 @@
+---
+import ImgHero from '~/assets/images/tikva-house-exterior-enhanced.jpg';
+import ImgLibrary from '~/assets/images/tikva-house-library.jpg';
+import ImgTable from '~/assets/images/tikva-house-shabbos-table.jpg';
+import ImgSuite from '~/assets/images/tikva-house-suite.jpg';
+import Contact from '~/components/blocks/contact.astro';
+import Cta from '~/components/blocks/cta.astro';
+import MediaText from '~/components/blocks/media-text.astro';
+import Hero from '~/components/hero.astro';
+import Layout from '~/layouts/base.astro';
+
+const heroImage = {
+	src: ImgHero,
+	alt:
+		'The front of the Tikva House, a brick building in warm sunlight, with its door open onto a lit hallway',
+};
+---
+
+<Layout
+	title="Tikva House"
+	image={heroImage}
+	description="Seven private suites with kosher hospitality, a block from Johns Hopkins Hospital, for families who come to Baltimore for care."
+>
+	<Hero
+		brand="tikva-house"
+		heading="Families come to Baltimore for care from around the world."
+		lead="At the Rabbi Ephraim & Etti Rubin Tikva House, they find a private place to rest, kosher food that’s ready when they are, and other families who understand what they’re going through."
+		image={heroImage}
+		actions={[
+			{
+				label: 'Request a stay',
+				href: '/tikva-house#contact-request-a-stay',
+				variant: 'primary',
+			},
+		]}
+	/>
+	<MediaText
+		heading="What’s included"
+		background="white"
+		images={[
+			{
+				src: ImgSuite,
+				alt: 'A guest suite with a made bed, dark wood floors and a kitchenette',
+			},
+			{
+				src: ImgTable,
+				alt: 'A table set for a Shabbos meal in the guest common room',
+			},
+		]}
+	>
+		<p>Seven private suites, each with a private bath and kitchenette.</p>
+		<ul>
+			<li>Stocked kosher pantry</li>
+			<li>Shabbos meals</li>
+			<li>Communal kitchen & dining area</li>
+			<li>Laundry room</li>
+			<li>Playroom</li>
+			<li>Library</li>
+			<li>Wireless internet</li>
+			<li>Guest common room</li>
+		</ul>
+	</MediaText>
+
+	<Contact
+		heading="Request a Stay"
+		intro="Please call the Tikva House. Our team will be glad to discuss further."
+		name="The Tikva House"
+		address={{
+			street: '529 N. Washington Street',
+			city: 'Baltimore',
+			state: 'MD',
+			zip: '21205',
+		}}
+		phone="410-534-1033"
+		email="info@tikvahouse.org"
+		image={{
+			src: ImgLibrary,
+			alt:
+				'A sitting area with a sofa, a round glass coffee table and tall bookshelves',
+		}}
+	/>
+	<Cta
+		tone="brand"
+		heading="Keep the lights on at Tikva House"
+		text="Your gift helps a family rest close to the one they love."
+		actions={[
+			{
+				label: 'Support Tikva House',
+				href: '/donate?fund=tikva-house',
+				variant: 'donate',
+			},
+		]}
+	/>
+</Layout>

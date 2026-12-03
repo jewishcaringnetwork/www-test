@@ -23,7 +23,8 @@ export const finance = editable.finance;
 
 /** JCN's public profiles, linked from the ratings. Locked: not in content. */
 export const ratingProfiles = {
-	candid: 'https://app.candid.org/profile/7788538',
+	candid:
+		'https://app.candid.org/profile/7788538/jewish-caring-network-gevuras-yarden-inc-52-2224452',
 	charityNavigator: 'https://www.charitynavigator.org/ein/522224452',
 };
 

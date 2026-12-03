@@ -20,35 +20,61 @@
  *   itself: required fields and email and phone format still hold (not the groups),
  *   and Netlify shows its own thank-you page.
  */
-import type { CollectionEntry } from 'astro:content';
-import Button from '~/components/button.astro';
 import Phosphor from '~/components/phosphor.astro';
+import Button from '~/components/ui/button.astro';
 import { org, telHref } from '~/config';
-import type { SectionBackground } from '~/lib/section-background';
 import {
 	type FormGroup,
 	type NetlifyFormName,
 	netlifyForms,
 } from '~/schemas/forms';
 import FormField from './form-field.astro';
-import Section from './section.astro';
-
-type Block = Extract<
-	CollectionEntry<'pages'>['data']['blocks'][number],
-	{ type: 'form' }
->;
+import Section, { type SectionBackground } from './section.astro';
 
 interface Props {
-	block: Block & { form: NetlifyFormName };
-	background: SectionBackground;
+	/**
+	 * Which form to show. Fields are fixed in code (src/schemas/forms.ts).
+	 */
+	form: NetlifyFormName;
+	heading?: string;
+	intro?: string;
+	/**
+	 * Message shown in place of the form after it is sent. Omit to use the
+	 * form's default; set it only when this page needs a different reply, e.g.
+	 * a timeframe.
+	 */
+	confirmation?: string;
+	/**
+	 * Places people can also call, write to or visit, listed in a quieter
+	 * column beside the form (below it on phones), e.g. both addresses on the
+	 * Contact page. The form stays the main thing. Omit on other pages, and
+	 * for one place with a photo or link use a contact block instead.
+	 *
+	 * max 2
+	 */
+	locations?: {
+		name: string;
+		address: {
+			street: string;
+			city: string;
+			state: string;
+			zip: string;
+		};
+		/**
+		 * Phone formatted like 410-534-1033. Shown as tap-to-call.
+		 */
+		phone: string;
+		email?: string;
+	}[];
+	background?: SectionBackground;
 }
 
-const { block, background } = Astro.props;
-const name = block.form;
-const def = netlifyForms[name];
-const headingId = block.heading ? `${name}-form-heading` : undefined;
+const { background, ...props } = Astro.props;
+const def = netlifyForms[props.form];
+const headingId = props.heading ? `${props.form}-form-heading` : undefined;
 /** Id prefix for a group's hint and error lines. */
-const groupId = (group: FormGroup) => `${name}-${group.fields[0]!.name}-group`;
+const groupId = (group: FormGroup) =>
+	`${props.form}-${group.fields[0]!.name}-group`;
 ---
 
 <style>
@@ -99,6 +125,7 @@ const groupId = (group: FormGroup) => `${name}-${group.fields[0]!.name}-group`;
 		}
 
 		h2 {
+			color: var(--color-text-brand);
 			font-family: var(--font-family-heading);
 			font-weight: var(--font-weight-medium);
 		}
@@ -251,16 +278,16 @@ const groupId = (group: FormGroup) => `${name}-${group.fields[0]!.name}-group`;
 <Section type="form" background={background} aria-labelledby={headingId}>
 	<div class="layout">
 		<div class="netlify-form | card stack">
-			{(block.heading || block.intro) && (
+			{(props.heading || props.intro) && (
 				<div class="form-header | stack">
-					{block.heading && (
-						<h2 id={headingId} class="text-h3" dir="auto">{block.heading}</h2>
+					{props.heading && (
+						<h2 id={headingId} class="text-h3" dir="auto">{props.heading}</h2>
 					)}
-					{block.intro && <p class="text-body" dir="auto">{block.intro}</p>}
+					{props.intro && <p class="text-body" dir="auto">{props.intro}</p>}
 				</div>
 			)}
 			<form
-				name={name}
+				name={props.form}
 				method="POST"
 				data-netlify="true"
 				netlify-honeypot="bot-field"
@@ -299,13 +326,13 @@ const groupId = (group: FormGroup) => `${name}-${group.fields[0]!.name}-group`;
 							{item.fields.map((field) => (
 								<FormField
 									field={field}
-									form={name}
+									form={props.form}
 									groupError={`${groupId(item)}-error`}
 								/>
 							))}
 						</fieldset>
 					)
-						: <FormField field={item} form={name} />
+						: <FormField field={item} form={props.form} />
 				)}
 				<div class="alert | text-body" role="alert" data-send-error></div>
 				<template data-send-error-content>
@@ -321,7 +348,7 @@ const groupId = (group: FormGroup) => `${name}-${group.fields[0]!.name}-group`;
 						{def.submit}
 					</Button>
 				</div>
-				<input type="hidden" name="form-name" value={name} />
+				<input type="hidden" name="form-name" value={props.form} />
 				<input
 					type="hidden"
 					name="subject"
@@ -341,12 +368,12 @@ const groupId = (group: FormGroup) => `${name}-${group.fields[0]!.name}-group`;
 				hidden
 			>
 				<Phosphor name="check-circle" size={24} />
-				<p dir="auto">{block.confirmation ?? def.confirmation}</p>
+				<p dir="auto">{props.confirmation ?? def.confirmation}</p>
 			</div>
 		</div>
-		{block.locations && (
+		{props.locations && (
 			<ul role="list" class="places">
-				{block.locations.map((place) => (
+				{props.locations.map((place) => (
 					<li class="place | stack">
 						<h2 class="text-large" dir="auto">{place.name}</h2>
 						<address class="stack text-body">

@@ -1,11 +1,7 @@
 /**
  * Page
- * The vertical rhythm of a page's content: `<main class="page | stack">`
- * (src/layouts/base.astro). The stack's gap is the space between the page
- * header or hero and each section. Paper sections add no padding of their
- * own; a banded section pads inside its color by the same gap
- * (src/css/block/section.css). A child can set its own top gap with
- * `--stack-gap`.
+ *
+ * Recommends: stack
  */
 
 .page {
@@ -31,8 +27,7 @@
 
 /**
  * Page header
- * The plain page header (src/components/header.astro): the page's h1 and an
- * optional lead. The space below it is the page's.
+ * the page's h1 and an optional lead. The space below it is the page's.
  */
 
 .page-header {

@@ -32,16 +32,13 @@ export const funds = [
 	'Toys',
 ] as const;
 
-export type Fund = (typeof funds)[number];
+type Fund = (typeof funds)[number];
 
 /** "Food & Shabbos Packages" → "food-shabbos-packages" */
 export const fundSlug = (fund: Fund) =>
 	fund.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export const fundSlugs = funds.map(fundSlug);
-
-export const fundBySlug = (slug: string | null | undefined): Fund | undefined =>
-	funds.find((fund) => fundSlug(fund) === slug);
 
 /** The Admire form URL, with `fund` preselected when it's a known fund. */
 export const donateEmbedSrc = (fund?: Fund) =>

@@ -3,7 +3,6 @@ import { describe, it } from 'node:test';
 import {
 	donateEmbedSrc,
 	donateEmbedUrl,
-	fundBySlug,
 	funds,
 	fundSlug,
 	fundSlugs,
@@ -17,17 +16,6 @@ describe('funds', () => {
 	it('slugs drop punctuation', () => {
 		assert.equal(fundSlug('Food & Shabbos Packages'), 'food-shabbos-packages');
 		assert.equal(fundSlug('Tikva House'), 'tikva-house');
-	});
-
-	it('maps a slug back to the Admire option', () => {
-		assert.equal(fundBySlug('tikva-house'), 'Tikva House');
-		assert.equal(fundBySlug('health-therapies'), 'Health & Therapies');
-	});
-
-	it('ignores unknown or missing slugs', () => {
-		for (const slug of ['', 'Tikva House', 'tikva', '<script>', null]) {
-			assert.equal(fundBySlug(slug), undefined);
-		}
 	});
 });
 
