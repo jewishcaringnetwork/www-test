@@ -8,8 +8,8 @@
  */
 import type { ComponentProps } from 'astro/types';
 import { Image } from 'astro:assets';
-import Icon from '~/components/icon.astro';
 import { telHref } from '~/config';
+import ActionLink from '../ui/ActionLink.astro';
 import Section, { type SectionBackground } from './section.astro';
 
 interface Props {
@@ -90,7 +90,7 @@ const { background, ...props } = Astro.props;
 	}
 
 	dt {
-		color: var(--color-text-secondary);
+		color: var(--color-text-muted);
 	}
 
 	address {
@@ -104,13 +104,6 @@ const { background, ...props } = Astro.props;
 
 	.quiet {
 		--stack-gap: var(--space-m);
-
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-3xs);
-		min-block-size: 44px;
-		font-family: var(--font-family-heading);
-		font-weight: var(--font-weight-medium);
 	}
 
 	/* Brand color shows (with the alt text) if the photo fails to load */
@@ -118,8 +111,8 @@ const { background, ...props } = Astro.props;
 	.photo {
 		position: relative;
 		min-block-size: 18rem;
-		background: var(--color-surface-brand);
-		color: var(--color-text-on-brand);
+		background: var(--color-surface-sunken);
+		color: var(--color-text-muted);
 
 		img {
 			position: absolute;
@@ -147,7 +140,7 @@ const { background, ...props } = Astro.props;
 >
 	<div class="panel | card" data-size="large">
 		<div class="details | stack">
-			<h3 class="text-h3" dir="auto">{props.name}</h3>
+			<h3 dir="auto">{props.name}</h3>
 			<dl class="text-body">
 				<dt class="text-label">Phone</dt>
 				<dd>
@@ -169,12 +162,9 @@ const { background, ...props } = Astro.props;
 					</>
 				)}
 			</dl>
-			{props.link && (
-				<a class="quiet" href={props.link.href} dir="auto">
-					{props.link.label}
-					<Icon name="arrow-right" size={16} />
-				</a>
-			)}
+			<div class="quiet">
+				{props.link && <ActionLink {...props.link} arrow="end" />}
+			</div>
 		</div>
 		{props.image && (
 			<div class="photo">

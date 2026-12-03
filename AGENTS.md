@@ -43,7 +43,7 @@ go in `src/css/block/`.
   utilities for an existing class. Add a new utility only for a single-purpose
   rule used by more than one block.
 - Tokens only; no raw color, spacing, radius or shadow values. Components should
-  reach for semantic tokens (`--color-text-heading`) over palette primitives. If
+  reach for semantic tokens (`--color-text-muted`) over palette primitives. If
   no semantic token fits, ask instead of using a primitive or inventing one.
 - Use Kochav's compositions (`stack`, `cluster`) for layout instead of
   hand-rolled flex and margins. Their config properties (`--stack-gap`,
@@ -89,7 +89,9 @@ any TODOs, and anything skipped.
 - `docs/adr/`: read before changing an architectural decision.
 - `docs/design/color-blocking.md`: read before changing section backgrounds,
   color pairings, or page-level color.
-- `src/tokens/`: read before adding a color, spacing, or type value; the DTCG
-  comments say what each token is for.
+- `src/tokens/`: primitive design tokens. Read before adding a color, spacing,
+  or type value; the DTCG comments say what each token is for.
+- `src/css/global/tokens.css`: semantic design tokens. Read before using a color
+  token.
 - `node_modules/@kochav/css/`: read the doc comments before using or overriding
   a composition or utility.

@@ -11,7 +11,7 @@
  */
 
 .section {
-	color: var(--color-text-primary);
+	color: var(--color-text);
 
 	&:not([data-background='paper']) {
 		padding-block: var(--space-2xl);
@@ -24,7 +24,7 @@
 	/* White is only 1.06:1 against paper, so the band gets edges */
 	&[data-background='white'] {
 		border-block: 1px solid var(--color-border-subtle);
-		background: var(--color-section-white);
+		background: var(--color-surface-raised);
 	}
 
 	/*
@@ -33,26 +33,14 @@
 	 * without knowing about bands. A .card inside swaps them back
 	 * (src/css/block/card.css).
 	 */
-	&[data-background='blue'] {
-		--color-text-primary: var(--color-text-on-brand);
-		--color-text-secondary: var(--color-text-on-brand-secondary);
-		--color-text-brand: var(--color-text-on-brand);
-		--color-text-link: var(--color-text-link-on-brand);
-		--color-focus-ring: var(--color-brand-gold);
-
-		background: var(--color-section-blue);
-	}
+	/* &[data-background='blue'] {} */
 
 	/* Same edges as the page header and hero */
 	> .container {
 		--container-size: 75rem;
 		--stack-gap: var(--space-l);
 
-		padding-inline: var(--space-l);
-
-		@media (max-width: 60rem) {
-			padding-inline: var(--space-s);
-		}
+		padding-inline: var(--gutter);
 
 		/*
 		 * A heading binds to what it introduces, so it sits closer to it
@@ -88,6 +76,6 @@
 
 	.intro {
 		max-inline-size: 40rem;
-		color: var(--color-text-secondary);
+		color: var(--color-text-muted);
 	}
 }

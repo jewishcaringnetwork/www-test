@@ -1,12 +1,12 @@
 /**
  * Typography
+ *
+ * We really shouldn't be defining classes in `global/`, but h1-h3 headings
+ * share the same styles.
  */
 
-.text-display,
-.text-h1,
-.text-h2,
-.text-h3 {
-	color: var(--color-text-brand);
+h1, h2, h3, .text-display, .text-h1, .text-h2, .text-h3 {
+	color: var(--color-text-accent);
 	font-family: var(--font-family-heading);
 	line-height: var(--leading-tight, 1.2);
 	overflow-wrap: break-word;
@@ -21,6 +21,7 @@
 	font-weight: var(--font-weight-semibold);
 }
 
+h1,
 /**
  * Page titles
  */
@@ -29,6 +30,7 @@
 	font-weight: var(--font-weight-semibold);
 }
 
+h2,
 /**
  * Section headings
  */
@@ -37,6 +39,7 @@
 	font-weight: var(--font-weight-semibold);
 }
 
+h3,
 /**
  * Card and subsection headings
  */
@@ -45,6 +48,7 @@
 	font-weight: var(--font-weight-medium);
 }
 
+p,
 .text-large,
 .text-body,
 .text-small,
@@ -52,6 +56,11 @@
 	line-height: var(--leading-normal, 1.5);
 	overflow-wrap: break-word;
 	text-wrap: pretty;
+
+	&:where(h1, h2, h3) {
+		font: unset;
+		color: unset;
+	}
 }
 
 /**

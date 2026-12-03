@@ -55,7 +55,7 @@ const people = (await getCollection(
 		overflow: hidden;
 		border-radius: var(--radius-l);
 		background: var(--color-surface-sunken);
-		color: var(--color-text-subtle);
+		color: var(--color-text-muted);
 
 		img {
 			inline-size: 100%;
@@ -71,7 +71,7 @@ const people = (await getCollection(
 	}
 
 	.role {
-		color: var(--color-text-secondary);
+		color: var(--color-text-muted);
 	}
 </style>
 
@@ -96,7 +96,7 @@ const people = (await getCollection(
 					 )
 						: <Phosphor name="user" weight="light" size={56} />}
 				</div>
-				<h3 class="text-h3" dir="auto">{person.name}</h3>
+				<h3 dir="auto">{person.name}</h3>
 				{person.role && <p class="role" dir="auto">{person.role}</p>}
 			</li>
 		))}

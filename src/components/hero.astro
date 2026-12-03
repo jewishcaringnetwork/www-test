@@ -19,8 +19,8 @@
 import type { ComponentProps } from 'astro/types';
 import { Image } from 'astro:assets';
 import TikvaHouseLogo from '~/assets/logos/tikva-house-logo-color.svg';
-import Icon from '~/components/icon.astro';
 import Button from '~/components/ui/button.astro';
+import ActionLink from './ui/ActionLink.astro';
 
 type ActionItem = {
 	label: string;
@@ -77,11 +77,10 @@ const illustration = props.image?.src.format === 'svg' || undefined;
 
 		/* The space below is the page's (src/css/block/page.css) */
 		padding-block-start: var(--space-2xl);
-		padding-inline: var(--space-l);
+		padding-inline: var(--gutter);
 
 		@media (max-width: 60rem) {
 			padding-block-start: var(--space-xl);
-			padding-inline: var(--space-s);
 		}
 
 		:is(h1, p) {
@@ -107,7 +106,7 @@ const illustration = props.image?.src.format === 'svg' || undefined;
 
 	.lead {
 		max-inline-size: 40rem;
-		color: var(--color-text-secondary);
+		color: var(--color-text-muted);
 	}
 
 	/* With a photo: text gets the wider column so the heading stays short */
@@ -155,15 +154,6 @@ const illustration = props.image?.src.format === 'svg' || undefined;
 		--stack-gap: var(--space-m);
 	}
 
-	.quiet {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-3xs);
-		min-block-size: 44px;
-		font-family: var(--font-family-heading);
-		font-weight: var(--font-weight-medium);
-	}
-
 	/*
 	 * Photo or illustration, in a 4:3 frame with no fill of its own, so an
 	 * illustration's clear areas show the page. Height is capped at half the
@@ -207,7 +197,7 @@ const illustration = props.image?.src.format === 'svg' || undefined;
 			place-items: center;
 			padding: var(--space-m);
 			background: var(--color-surface-sunken);
-			color: var(--color-text-secondary);
+			color: var(--color-text-muted);
 			text-align: center;
 		}
 	}
@@ -239,12 +229,7 @@ const illustration = props.image?.src.format === 'svg' || undefined;
 						 {action.label}
 					 </Button>
 				 ))}
-				{props.link && (
-					<a class="quiet" href={props.link.href}>
-						{props.link.label}
-						<Icon name="arrow-right" size={16} />
-					</a>
-				)}
+				{props.link && <ActionLink {...props.link} arrow="end" />}
 			</div>
 		)}
 	</div>

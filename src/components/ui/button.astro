@@ -3,7 +3,6 @@ import type { HTMLAttributes } from 'astro/types';
 import './button.css';
 
 type BaseProps = {
-	inverse?: boolean;
 	disabled?: boolean;
 	state?: 'hover' | 'focus';
 	variant: 'primary' | 'secondary' | 'donate';
@@ -21,7 +20,7 @@ type ButtonProps = HTMLAttributes<'button'> & {
 
 type Props = BaseProps & (AnchorProps | ButtonProps);
 
-const { href, disabled, type, variant, state, inverse, class: cn, ...props } =
+const { href, disabled, type, variant, state, class: cn, ...props } =
 	Astro.props;
 
 const restProps = href
@@ -39,7 +38,6 @@ const Tag = href ? 'a' : 'button';
 <Tag
 	{...restProps}
 	class:list={['btn', 'text-label', cn]}
-	data-inverse={inverse}
 	data-state={state}
 	data-variant={variant}
 	data-icon={Astro.slots.has('icon')

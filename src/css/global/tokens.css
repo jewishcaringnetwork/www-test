@@ -1,0 +1,81 @@
+/**
+ * Semantic tokens
+ */
+
+:root {
+	/* Text */
+	--color-text: var(--color-neutral-900);
+	/* Supporting text */
+	--color-text-muted: var(--color-neutral-600);
+	/* Decorative: e.g. Headings, list markers, etc. */
+	--color-text-accent: var(--color-blue-600);
+
+	/* Surfaces */
+	--color-surface: var(--color-neutral-50);
+	--color-surface-raised: var(--color-neutral-0);
+	--color-surface-sunken: var(--color-neutral-100);
+
+	/* Borders */
+	/* --color-border: var(--color-neutral-300); */
+	--color-border-strong: var(--color-neutral-500);
+	--color-border-subtle: var(--color-neutral-200);
+	--color-border-accent: var(--color-blue-600);
+
+	/* Interactive/Action - `{property}-interactive-{state}` */
+	/* on-{surface-role} = foreground on that filled surface */
+	--color-surface-interactive: var(--color-blue-600);
+	--color-on-interactive: var(--color-neutral-0);
+	--color-surface-interactive-hover: var(--color-blue-700);
+	/* Note: this will fall back to black unless we set it here */
+	--color-on-interactive-hover: var(--color-on-interactive);
+	--color-surface-interactive-subtle: var(--color-blue-50);
+	/* --color-on-interactive-subtle: var(--color-blue-600); */
+
+	--color-text-interactive: var(--color-blue-600);
+	--color-text-interactive-hover: var(--color-blue-700);
+
+	--color-surface-interactive-emphasis: var(--color-gold-500);
+	--color-on-interactive-emphasis: var(--color-blue-900);
+	--color-surface-interactive-emphasis-hover: var(--color-gold-600);
+
+	/* Utility */
+	--color-focus-ring: var(--color-blue-400);
+
+	/* semantic status points at the scales (same values as before) */
+	--color-status-success: var(--color-green-600);
+	--color-status-success-bg: var(--color-green-50);
+	--color-status-warning: var(--color-amber-600);
+	--color-status-warning-bg: var(--color-amber-50);
+	--color-status-danger: var(--color-red-600);
+	--color-status-danger-bg: var(--color-red-50);
+}
+
+[data-scheme='brand'] {
+	--color-text: var(--color-neutral-0);
+	--color-text-muted: var(--color-blue-100);
+	--color-text-accent: var(--color-text);
+
+	--color-surface: var(--color-blue-600);
+	/* --color-surface-raised */
+	/* --color-surface-sunken */
+
+	/* --color-border-strong */
+	--color-border-subtle: rgb(from var(--color-neutral-0) r g b / 0.16);
+	--color-border-accent: var(--color-gold-500);
+
+	--color-surface-interactive: var(--color-neutral-0);
+	--color-on-interactive: var(--color-blue-600);
+	--color-surface-interactive-hover: var(--color-blue-50);
+	--color-on-interactive-hover: var(--color-blue-700);
+	--color-surface-interactive-subtle: var(--color-blue-500);
+
+	--color-text-interactive: var(--color-neutral-0);
+	/* blue-100? */
+	--color-text-interactive-hover: var(--color-neutral-0);
+
+	--color-surface-interactive-emphasis: inherit;
+	--color-on-interactive-emphasis: inherit;
+	--color-surface-interactive-emphasis-hover: unset;
+
+	--color-focus-ring: var(--color-brand-gold);
+}

@@ -12,6 +12,7 @@
  */
 import Icon from '~/components/icon.astro';
 import Phosphor from '~/components/phosphor.astro';
+import ActionLink from '../ui/ActionLink.astro';
 import Section, { type SectionBackground } from './section.astro';
 
 type CardItem = {
@@ -81,6 +82,7 @@ const { background, ...props } = Astro.props;
 		inline-size: 3rem;
 		aspect-ratio: 1;
 		border-radius: var(--radius-full);
+		/* TODO: the next 2 lines should use semantic tokens */
 		background: var(--color-blue-50);
 		color: var(--color-brand-blue);
 	}
@@ -91,7 +93,7 @@ const { background, ...props } = Astro.props;
 	}
 
 	.text {
-		color: var(--color-text-secondary);
+		color: var(--color-text-muted);
 	}
 
 	.label {
@@ -104,16 +106,6 @@ const { background, ...props } = Astro.props;
 		 */
 		margin-block-start: auto;
 		padding-block-start: var(--space-m);
-		font-family: var(--font-family-heading);
-		font-weight: var(--font-weight-medium);
-	}
-
-	.quiet {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-3xs);
-		min-block-size: 44px;
-		align-self: start;
 		font-family: var(--font-family-heading);
 		font-weight: var(--font-weight-medium);
 	}
@@ -133,7 +125,7 @@ const { background, ...props } = Astro.props;
 						<Phosphor name={item.icon} size={24} />
 					</span>
 				)}
-				<h3 class="text-h3" dir="auto">
+				<h3 dir="auto">
 					{item.link && !item.link.label
 						? <a href={item.link.href}>{item.title}</a>
 						: item.title}
@@ -148,10 +140,5 @@ const { background, ...props } = Astro.props;
 			</li>
 		))}
 	</ul>
-	{props.link && (
-		<a class="quiet" href={props.link.href} dir="auto">
-			{props.link.label}
-			<Icon name="arrow-right" size={16} />
-		</a>
-	)}
+	{props.link && <ActionLink {...props.link} arrow="end" />}
 </Section>

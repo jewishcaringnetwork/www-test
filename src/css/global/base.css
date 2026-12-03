@@ -3,29 +3,39 @@
  * Low-specificity styles that apply to the whole project
  */
 
+:root {
+	/* a11y constant: tap-target minimum */
+	--tap-target: 44px;
+	--gutter: var(--space-l);
+
+	@media (max-width: 60rem) {
+		--gutter: var(--space-s);
+	}
+
+	/* Space */
+	/* --space-gutter: var(--space-s-m); */
+	/* --space-flow: var(--space-s); */
+}
+
 body {
-	background-color: var(--color-surface-page);
-	color: var(--color-text-primary);
+	background-color: var(--color-surface);
+	color: var(--color-text);
 	font-family: var(--font-family-body);
 	font-size: var(--font-size-m);
 }
 
-:focus-visible {
-	--outline-size: max(2px, 0.15em);
-
-	outline: var(--outline-width, var(--outline-size)) var(--outline-style, solid)
-		var(--outline-color, currentColor);
-	outline-offset: var(--outline-offset, var(--outline-size));
+[data-scheme='brand'] {
+	background-color: var(--color-surface);
+	color: var(--color-text);
 }
 
-p {
-	line-height: var(--leading-normal, 1.5);
-	overflow-wrap: break-word;
-	text-wrap: pretty;
+:focus-visible {
+	outline: 2px solid var(--color-focus-ring);
+	outline-offset: 2px;
 }
 
 a {
-	color: var(--color-text-link);
+	color: var(--color-text-interactive);
 	text-underline-offset: 0.15em;
 
 	&:hover,

@@ -24,7 +24,7 @@ const moreLinks: NavLink[] = [
 <style>
 	.status {
 		margin-block-end: 0;
-		color: var(--color-text-secondary);
+		color: var(--color-text-muted);
 	}
 
 	/*
@@ -35,12 +35,8 @@ const moreLinks: NavLink[] = [
 	.more {
 		--container-size: 40rem;
 
-		padding-inline: var(--space-l);
+		padding-inline: var(--gutter);
 		text-align: center;
-
-		@media (max-width: 60rem) {
-			padding-inline: var(--space-s);
-		}
 
 		> .stack {
 			--stack-gap: var(--space-2xs);
@@ -48,7 +44,7 @@ const moreLinks: NavLink[] = [
 
 		h2 {
 			margin-block-end: 0;
-			color: var(--color-text-secondary);
+			color: var(--color-text-muted);
 		}
 
 		ul {
@@ -60,9 +56,7 @@ const moreLinks: NavLink[] = [
 		a {
 			display: inline-flex;
 			align-items: center;
-			min-block-size: 44px;
-			color: var(--color-text-link);
-			text-underline-offset: 3px;
+			min-block-size: var(--tap-target);
 		}
 	}
 </style>
@@ -80,7 +74,7 @@ const moreLinks: NavLink[] = [
 
 	<nav class="more | container" aria-labelledby="more-heading">
 		<div class="stack">
-			<h2 id="more-heading">Or try one of these:</h2>
+			<h2 id="more-heading" class="text-body">Or try one of these:</h2>
 			<ul role="list" class="cluster">
 				{moreLinks.map(({ label, href }) => (
 					<li><a href={href}>{label}</a></li>

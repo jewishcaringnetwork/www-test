@@ -6,7 +6,6 @@ import { org, site, telHref } from '~/config';
 <style>
 	.banner {
 		background: var(--color-blue-900);
-		color: var(--color-text-on-brand);
 	}
 
 	.inner {
@@ -14,7 +13,7 @@ import { org, site, telHref } from '~/config';
 		--repel-gap: var(--space-s);
 
 		padding-block: var(--space-2xs);
-		padding-inline: var(--space-l);
+		padding-inline: var(--gutter);
 	}
 
 	.links {
@@ -37,26 +36,14 @@ import { org, site, telHref } from '~/config';
 		}
 	}
 
-	.contact {
-		text-underline-offset: 3px;
-	}
-
-	a:focus-visible {
-		--outline-color: var(--color-brand-gold);
-	}
-
 	@media (max-width: 60rem) {
-		.inner {
-			padding-inline: var(--space-s);
-		}
-
 		.tagline {
 			display: none;
 		}
 	}
 </style>
 
-<aside class="banner" aria-label="Contact">
+<aside class="banner" data-scheme="brand" aria-label="Contact">
 	<div class="inner | repel container | text-small">
 		<p class="tagline">{site.tagline}</p>
 		<div class="links | cluster">
@@ -64,7 +51,7 @@ import { org, site, telHref } from '~/config';
 				<Icon name="phone" size={16} />
 				{org.phone}
 			</a>
-			<a class="contact" href="/contact">Contact us</a>
+			<a href="/contact">Contact us</a>
 		</div>
 	</div>
 </aside>

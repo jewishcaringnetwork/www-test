@@ -28,6 +28,7 @@ const images = import.meta.glob<string>('~/assets/charity-ratings/*', {
 	query: '?url',
 	import: 'default',
 });
+
 const imageFor = (name: string) =>
 	Object.entries(images).find(([path]) =>
 		path.replace(/\.(svg|png)$/, '').endsWith(`/${name}`)
@@ -43,7 +44,7 @@ const candidSeal = candid && {
 };
 if (candidSeal && !candidSeal.src) {
 	throw new Error(
-		`No image for the Candid ${candidSeal.level} ${candid?.year}. Add src/assets/charity-ratings/candid-${candid?.seal}-${candid?.year}.svg from JCN's Candid profile ("Share your seal").`,
+		`No image for the Candid ${candidSeal.level} ${candid.year}. Add src/assets/charity-ratings/candid-${candid?.seal}-${candid?.year}.svg from JCN's Candid profile ("Share your seal").`,
 	);
 }
 
@@ -54,6 +55,12 @@ const navigator = charityNavigator && {
 		`charity-navigator-${charityNavigator.stars}-star-${charityNavigator.year}`,
 	),
 };
+
+if (navigator && !navigator.src) {
+	throw new Error(
+		`No image for the charity Navigator ${navigator.level} ${navigator.year}. Add src/assets/charity-ratings/charity-navigator-${charityNavigator.stars}-${charityNavigator.year}.png`,
+	);
+}
 ---
 
 <style>
@@ -63,22 +70,14 @@ const navigator = charityNavigator && {
 	}
 
 	a {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
 		gap: var(--space-2xs);
 		color: inherit;
 		text-decoration: none;
 		border-radius: var(--radius-s);
 
 		&:hover {
-			.text-badge {
-				border-color: currentColor;
-			}
-
 			.rater {
 				text-decoration: underline;
-				text-underline-offset: 3px;
 			}
 		}
 	}
@@ -90,43 +89,11 @@ const navigator = charityNavigator && {
 	}
 
 	.caption {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		line-height: 1.3;
 		text-align: center;
 	}
 
-	.rater,
-	.rating {
+	.rater {
 		font-weight: var(--font-weight-semibold);
-	}
-
-	.visually-hidden {
-		position: absolute;
-		inline-size: 1px;
-		block-size: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
-	.text-badge {
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		gap: var(--space-3xs);
-		block-size: var(--rating-size, 96px);
-		padding-inline: var(--space-s);
-		border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-		border-radius: var(--radius-s);
-		line-height: 1.2;
-	}
-
-	.stars {
-		color: var(--rating-star, var(--color-gold-700));
-		font-size: var(--font-size-m);
-		letter-spacing: 0.1em;
 	}
 </style>
 
@@ -134,9 +101,9 @@ const navigator = charityNavigator && {
 	<ul role="list" class="cluster" aria-label="Charity ratings">
 		{candidSeal && (
 			<li>
-				<a href={ratingProfiles.candid}>
+				<a href={ratingProfiles.candid} class="center">
 					<img src={candidSeal.src} alt="" width="96" height="96" />{' '}
-					<span class="caption | text-small">
+					<span class="caption | center | text-small">
 						<span class="rater">Candid</span>{' '}
 						<span class="visually-hidden">{candidSeal.level}</span>{' '}
 						<span>{candidSeal.year}</span>
@@ -146,32 +113,18 @@ const navigator = charityNavigator && {
 		)}
 		{navigator && (
 			<li>
-				<a href={ratingProfiles.charityNavigator}>
-					{navigator.src
-						? (
-						 <>
-							 <img
-								 src={navigator.src}
-								 alt=""
-								 width="96"
-								 height="96"
-							 />{' '}
-							 <span class="caption | text-small">
-								 <span class="rater">Charity Navigator</span>{' '}
-								 <span class="visually-hidden">{navigator.level}</span>{' '}
-								 <span>{navigator.year}</span>
-							 </span>
-						 </>
-					 )
-						: (
-						 <span class="text-badge | text-small">
-							 <span class="stars" aria-hidden="true">
-								 {'★'.repeat(charityNavigator!.stars)}
-							 </span>
-							 <span class="rating">{navigator.level}</span>
-							 <span>Charity Navigator</span>
-						 </span>
-					 )}
+				<a href={ratingProfiles.charityNavigator} class="center">
+					<img
+						src={navigator.src}
+						alt=""
+						width="96"
+						height="96"
+					/>{' '}
+					<span class="caption | center | text-small">
+						<span class="rater">Charity Navigator</span>{' '}
+						<span class="visually-hidden">{navigator.level}</span>{' '}
+						<span>{navigator.year}</span>
+					</span>
 				</a>
 			</li>
 		)}
