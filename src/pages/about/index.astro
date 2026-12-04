@@ -1,47 +1,179 @@
 ---
-import Cards from '~/components/blocks/cards.astro';
+import Cta from '~/components/blocks/cta.astro';
 import Impact from '~/components/blocks/impact.astro';
 import Prose from '~/components/blocks/prose.astro';
-import Layout from '~/layouts/page.astro';
+import Section from '~/components/blocks/section.astro';
+import Hero from '~/components/hero.astro';
+import Phosphor from '~/components/phosphor.astro';
+import ActionLink from '~/components/ui/ActionLink.astro';
+import Layout from '~/layouts/base.astro';
+
+const divisions = [
+	{
+		title: 'Gevuras Yarden',
+		text:
+			'“Jordan’s Strength.” Founded by Chaiya Drabkin a”h and Keren Traub for families facing serious illness.',
+		icon: 'heart',
+	},
+	{
+		title: 'Gevuras Rina',
+		text:
+			'In memory of Rina Hutman Schechter a”h, for families living with chronic illness and disability.',
+		icon: 'flower-lotus',
+	},
+	{
+		title: 'Tikva House',
+		text: 'Our kosher hospitality home near Johns Hopkins.',
+		icon: 'house-line',
+		href: '/tikva-house',
+	},
+];
 ---
+
+<style>
+	/* Mission text first, the divisions panel beside it (below, when narrow) */
+	.mission {
+		--sidebar-gap: var(--space-2xl);
+		--sidebar-width: 22rem;
+	}
+
+	.mission-text {
+		--stack-gap: var(--space-xs);
+
+		max-inline-size: var(--measure-prose);
+
+		:is(h2, h3, p) {
+			margin-block-end: 0;
+		}
+
+		/* A new topic inside the column: more space above than within */
+		h3 {
+			--stack-gap: var(--space-l);
+		}
+
+		/* As in cards: 24px above an action */
+		.action-link {
+			--stack-gap: var(--space-m);
+		}
+	}
+
+	/*
+	 * Stacked in the sidebar, a row once it wraps under the text, stacked
+	 * again on a phone. A threshold under 3 × a readable item keeps it from
+	 * going 2 + 1.
+	 */
+	.divisions {
+		--switcher-gap: var(--space-l);
+		--switcher-threshold: 40rem;
+
+		padding: var(--space-l);
+		border: 1px solid var(--color-border-accent-subtle);
+		border-radius: var(--radius-xl);
+		background: var(--color-surface-accent);
+	}
+
+	.division {
+		--stack-gap: var(--space-2xs);
+
+		color: var(--color-text-accent);
+
+		:is(h3, p) {
+			margin-block-end: 0;
+		}
+
+		h3 {
+			font-size: var(--font-size-l);
+		}
+
+		p {
+			color: var(--color-text);
+		}
+	}
+</style>
 
 <Layout
 	title="About Us"
 	description="Since 1996, the Jewish Caring Network has brought free meals, nursing care, counseling and respite to Jewish families facing serious illness."
-	lead="Free, long-term support for Jewish families facing serious illness, in Baltimore and beyond."
 >
-	<Prose>
-		<h2>It began with a friend named Yarden</h2>
-		<p>
-			In 1996, our friend Jordan (Yarden in Hebrew) was diagnosed with cancer.
-			The community responded with meals, visits and fundraising, and that
-			outpouring raised a question: could the same care carry other families,
-			too?
-		</p>
-		<p>
-			It could. Today the Jewish Caring Network brings meals, nursing care,
-			counseling and respite to families facing serious illness, free of charge,
-			for as long as they need us. If your family is facing serious illness, you
-			can <a href="/contact">request support</a> confidentially.
-		</p>
-		<p><a href="/about/history">Read our full history</a></p>
-	</Prose>
+	<Hero
+		heading="Born from one family’s need. Built by a caring community."
+		lead="With a volunteer network of over 400, the Jewish Caring Network and Tikva House provide respite and relief support for families facing long-term serious illness."
+		actions={[
+			{
+				label: 'Read our history',
+				href: '/about/history',
+				variant: 'primary',
+			},
+		]}
+		link={{
+			label: 'Meet our board and staff',
+			href: '/about/leadership',
+		}}
+	/>
 
+	<Section type="mission" background="white" aria-labelledby="mission-heading">
+		<div class="mission | sidebar" data-side="end">
+			<div class="mission-text | stack">
+				<h2 id="mission-heading">Our Mission</h2>
+				<p>
+					When serious illness affects one person, the whole family feels it.
+					Jewish Caring Network provides free, personalized support to families
+					facing serious, long-term, or life-threatening illness. From meals and
+					respite care to tutoring and a place to stay at <a href="/tikva-house"
+					>Tikva House</a>, we help families manage daily life and care for one
+					another, with their privacy and dignity at heart.
+				</p>
+				<h3>How it began</h3>
+				<p>
+					In 1996, when a young Baltimore father named Jordan was diagnosed with
+					cancer, friends and neighbors brought meals and raised funds for his
+					family. That effort grew into Jewish Caring Network.
+				</p>
+				<ActionLink
+					label="Read our history"
+					href="/about/history"
+					arrow="end"
+				/>
+			</div>
+			<ul role="list" class="divisions | switcher" aria-label="Our divisions">
+				{divisions.map((item) => (
+					<li class="division | stack">
+						<Phosphor name={item.icon} size={28} />
+						<h3>
+							{item.href ? <a href={item.href}>{item.title}</a> : item.title}
+						</h3>
+						<p>{item.text}</p>
+					</li>
+				))}
+			</ul>
+		</div>
+	</Section>
+
+	{/* TODO: source $0 from a published document; for now it rests on the client's "free, personalized support" */}
 	<Impact
+		background="blue"
 		heading="Our impact"
 		intro="Support that reaches the whole family"
 		items={[
 			{
-				value: '17,000',
-				label: 'meals provided each year',
+				value: '$0',
+				label: 'cost to families, for every program and service',
 				source: {
-					document: 'JCN26 Infographic WWW.pdf',
-					date: '2026-06-14',
+					document: 'About Us copy from the client',
+					date: '2026-12-03',
 				},
 			},
 			{
-				value: '1,500',
-				label: 'Shabbos packages each year',
+				value: '30',
+				label: 'years caring for families, since 1996',
+				source: {
+					document: 'JCN_Impact_Sponsorship_Opportunities.pdf',
+					date: '2026-11-15',
+				},
+			},
+			{
+				value: '17,000',
+				label: 'meals provided each year',
 				source: {
 					document: 'JCN26 Infographic WWW.pdf',
 					date: '2026-06-14',
@@ -55,36 +187,36 @@ import Layout from '~/layouts/page.astro';
 					date: '2026-06-14',
 				},
 			},
-			{
-				value: '508',
-				label: 'care packages each year',
-				source: {
-					document: 'JCN26 Infographic WWW.pdf',
-					date: '2026-06-14',
-				},
-			},
 		]}
 	/>
 
-	<Cards
-		heading="More about us"
-		items={[
+	<Prose background="white">
+		<h2>The people behind the care</h2>
+		<p>
+			JCN is led by our President, CEO and Board of Directors, with a dedicated
+			staff and over 400 community volunteers.
+		</p>
+		<ActionLink
+			label="Meet our board and staff"
+			href="/about/leadership"
+			arrow="end"
+		/>
+	</Prose>
+
+	<Cta
+		tone="brand"
+		heading="Help us care for the next family"
+		text="Every gift reaches a family facing serious illness — through meals, care, respite or a home at Tikva House."
+		actions={[
 			{
-				title: 'Leadership',
-				text: 'Our President, our CEO and the Board of Directors.',
-				icon: 'users-three',
-				link: {
-					href: '/about/leadership',
-				},
+				label: 'Make a gift',
+				href: '/donate',
+				variant: 'donate',
 			},
 			{
-				title: 'Family Stories',
-				text:
-					'Read the stories families and volunteers have shared, or tell us yours.',
-				icon: 'book-open-text',
-				link: {
-					href: '/family-stories',
-				},
+				label: 'Volunteer',
+				href: '/get-involved/volunteer',
+				variant: 'secondary',
 			},
 		]}
 	/>
