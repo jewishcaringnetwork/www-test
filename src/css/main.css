@@ -7,6 +7,8 @@
 @import './global/tokens.css' layer(global);
 @import './global/base.css' layer(global);
 @import './global/text.css' layer(global);
+@import './composition/sidebar.css' layer(composition);
+@import './composition/switcher.css' layer(composition);
 @import './utility/container.css' layer(utility);
 
 @import './block/card.css' layer(block);

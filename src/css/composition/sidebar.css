@@ -1,0 +1,58 @@
+/**
+ * SIDEBAR
+ *
+ * See https://every-layout.dev/layouts/sidebar/
+ *
+ * Config:
+ * --sidebar-gap (space-s) Defines the space between items
+ * --sidebar-width (content) Defines width for the sidebar area
+ * --sidebar-valign (start) Defines vertical (x) alignment
+ * [data-side=start|end] (start) Which element to treat as the sidebar
+ */
+
+.sidebar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sidebar-gap, var(--space-s));
+	align-items: var(--sidebar-valign, start);
+
+	> * {
+		--sidebar-gap: initial;
+		--sidebar-valign: initial;
+	}
+}
+
+.sidebar {
+	> :first-child {
+		flex-grow: 1;
+		flex-basis: var(--sidebar-width, content);
+
+		> * {
+			--sidebar-width: initial;
+		}
+	}
+
+	> :last-child {
+		flex-basis: 0;
+		flex-grow: 999;
+		min-inline-size: 50%;
+	}
+}
+
+.sidebar[data-side='end'] {
+	> :last-child {
+		flex-grow: 1;
+		flex-basis: var(--sidebar-width, content);
+		min-inline-size: auto; /* undo the 50% min from above */
+
+		> * {
+			--sidebar-width: initial;
+		}
+	}
+
+	> :first-child {
+		flex-basis: 0;
+		flex-grow: 999;
+		min-inline-size: 50%;
+	}
+}

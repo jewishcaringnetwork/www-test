@@ -1,0 +1,30 @@
+/**
+ * Switcher
+ * Toggles between between a horizontal and a vertical layout at a given,
+ * container-based breakpoint.
+ *
+ * See https://every-layout.dev/layouts/switcher/
+ *
+ * Config:
+ * --switcher-gap (space-s) - Defines the space between items
+ * --switcher-threshold (30rem) - The 'container breakpoint'
+ */
+
+.switcher {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--switcher-gap, var(--space-s));
+
+	> * {
+		--switcher-gap: initial;
+	}
+}
+
+.switcher > * {
+	flex-grow: 1;
+	flex-basis: calc((var(--switcher-threshold, 30rem) - 100%) * 999);
+
+	> * {
+		--switcher-threshold: initial;
+	}
+}

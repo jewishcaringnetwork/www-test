@@ -6,10 +6,10 @@ and stays the base.
 
 ## Rules
 
-1. **Bands only on landing pages.** A page with a hero header (Home, Tikva
-   House) is a stack of blocks, and bands help tell them apart. A page with a
-   plain header (History, Leadership, Services) is simpler or text-heavy, so it
-   stays on paper throughout.
+1. **Bands only on landing pages.** A page with a hero header (Home, About,
+   Tikva House) is a stack of blocks, and bands help tell them apart. A page
+   with a plain header (History, Leadership, Services) is simpler or text-heavy,
+   so it stays on paper throughout.
 2. **The first open section after the hero is white,** and open sections
    alternate paper and white from there.
 3. **Self-contained blocks stay on paper:** cards, the contact panel and CTAs.

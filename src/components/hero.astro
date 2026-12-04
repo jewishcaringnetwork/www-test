@@ -1,10 +1,9 @@
 ---
 /**
  * The hero is the most prominent element on the site. It is reserved for
- * landing pages, whose job is to (move a visitor to act (currently the home
- * page and Tikva House). Every other page, including section overviews like
- * About, uses the plain header: adding a hero to an ordinary page weakens the
- * pages that rely on it.
+ * landing pages, whose job is to move a visitor to act (currently the home
+ * page, About and Tikva House). Every other page uses the plain header:
+ * adding a hero to an ordinary page weakens the pages that rely on it.
  *
  * The landing-page header (see `hierarchy.hero`): display heading, lead, up to
  * two buttons and a quiet link in one row, and a photo or illustration
@@ -73,8 +72,6 @@ const illustration = props.image?.src.format === 'svg' || undefined;
 
 <style>
 	.hero {
-		--container-size: 75rem;
-
 		/* The space below is the page's (src/css/block/page.css) */
 		padding-block-start: var(--space-2xl);
 		padding-inline: var(--gutter);
@@ -123,6 +120,22 @@ const illustration = props.image?.src.format === 'svg' || undefined;
 	}
 
 	/*
+	 * Without a photo the text has the row to itself. Balancing would halve a
+	 * two-line heading, so it wraps at a display measure instead, and the lead
+	 * runs to the long end of a readable line (about 80 characters).
+	 */
+	.hero:not(:has(> .media)) {
+		h1 {
+			max-inline-size: 18em;
+			text-wrap: wrap;
+		}
+
+		.lead {
+			max-inline-size: 45rem;
+		}
+	}
+
+	/*
 	 * 16px between the heading and the lead (a step up from cards' 12px, for
 	 * the display heading), and 24px above the action row, as in cards
 	 * (src/css/block/card.css). Overrides go on the later child: the stack's
@@ -130,17 +143,6 @@ const illustration = props.image?.src.format === 'svg' || undefined;
 	 */
 	.text {
 		--stack-gap: var(--space-s);
-	}
-
-	/* Without a photo: centered, so the text doesn't hug one side */
-	.hero:not(:has(> .media)) .text {
-		--stack-halign: center;
-
-		text-align: center;
-
-		.actions {
-			justify-content: center;
-		}
 	}
 
 	/*
