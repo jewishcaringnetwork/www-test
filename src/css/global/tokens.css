@@ -14,12 +14,16 @@
 	--color-surface: var(--color-neutral-50);
 	--color-surface-raised: var(--color-neutral-0);
 	--color-surface-sunken: var(--color-neutral-100);
+	/* Decorative tint: e.g. icon chips, highlight panels. Not interactive. */
+	--color-surface-accent: var(--color-blue-50);
 
 	/* Borders */
 	/* --color-border: var(--color-neutral-300); */
 	--color-border-strong: var(--color-neutral-500);
 	--color-border-subtle: var(--color-neutral-200);
 	--color-border-accent: var(--color-blue-600);
+	/* Edge for surface-accent; the tint alone barely shows on white or paper */
+	--color-border-accent-subtle: var(--color-blue-100);
 
 	/* Interactive/Action - `{property}-interactive-{state}` */
 	/* on-{surface-role} = foreground on that filled surface */
@@ -58,10 +62,13 @@
 	--color-surface: var(--color-blue-600);
 	/* --color-surface-raised */
 	/* --color-surface-sunken */
+	/* Brand is dark-ish, so tints lighten with white, as in a dark theme */
+	--color-surface-accent: rgb(from var(--color-neutral-0) r g b / 0.1);
 
 	/* --color-border-strong */
 	--color-border-subtle: rgb(from var(--color-neutral-0) r g b / 0.16);
 	--color-border-accent: var(--color-gold-500);
+	--color-border-accent-subtle: var(--color-border-subtle);
 
 	--color-surface-interactive: var(--color-neutral-0);
 	--color-on-interactive: var(--color-blue-600);

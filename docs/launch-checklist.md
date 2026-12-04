@@ -18,8 +18,8 @@ done separately afterwards.
 - [ ] Accessibility pass: the manual checklist in
       jewishcaringnetwork/www-test#67 (keyboard, screen reader, zoom and reflow,
       alt text).
-- [ ] Custom donation form replaces the Admire embed, so Tikva House gifts go
-      to their own bank account: jewishcaringnetwork/www-test#40
+- [ ] Custom donation form replaces the Admire embed, so Tikva House gifts go to
+      their own bank account: jewishcaringnetwork/www-test#40
 - [ ] Lighthouse performance on Home, Tikva House and Donate.
 - [ ] Client signs off on v1 at the Netlify URL.
 

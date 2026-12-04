@@ -62,9 +62,9 @@ custom integration is deferred.
 
 ## Update 2026-12-03: replace before launch
 
-The client says Tikva House donations go to a separate bank account. The
-embed's Funds field only tags a gift in Admire; every gift still settles to the
-same account, so choosing "Tikva House" there is misleading. The embed has to be
+The client says Tikva House donations go to a separate bank account. The embed's
+Funds field only tags a gift in Admire; every gift still settles to the same
+account, so choosing "Tikva House" there is misleading. The embed has to be
 replaced with a custom donation form before launch, probably charging through
 Sola, so Tikva House gifts can reach their own account. The rejected
 alternative's concerns above (Admire donor records, duplicate charges, monthly
@@ -73,10 +73,9 @@ records the decision once it's made.
 
 ## Open questions
 
-- Custom integration, now needed before launch:
-  jewishcaringnetwork/www-test#40
-- How Tikva House gifts reach their own account: a separate Sola account or
-  key per fund, or another route. Sola sandbox:
+- Custom integration, now needed before launch: jewishcaringnetwork/www-test#40
+- How Tikva House gifts reach their own account: a separate Sola account or key
+  per fund, or another route. Sola sandbox:
   https://docs.solapayments.com/#sandbox-account-testing-info-and-triggers
 - Admire doesn't document which sites may embed the form; confirmed only by the
   deploy preview working.
