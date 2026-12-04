@@ -62,6 +62,7 @@
 	--color-surface: var(--color-blue-600);
 	/* --color-surface-raised */
 	/* --color-surface-sunken */
+	/* Brand is dark-ish, so tints lighten with white, as in a dark theme */
 	--color-surface-accent: rgb(from var(--color-neutral-0) r g b / 0.1);
 
 	/* --color-border-strong */
