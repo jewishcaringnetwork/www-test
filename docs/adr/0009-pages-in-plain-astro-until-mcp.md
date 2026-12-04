@@ -46,3 +46,6 @@ past launch (ADR 7).
   migration from `.astro` to data files.
 - `docs/design/color-blocking.md` rule 4 ("content never picks a background")
   still holds: pages pick no backgrounds either.
+  - _Update 2026-12-02 (#91):_ the computed backgrounds were dropped. Each page
+    now sets its sections' backgrounds by hand, and rule 4 says components never
+    pick one.
