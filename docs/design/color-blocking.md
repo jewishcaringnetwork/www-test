@@ -49,7 +49,9 @@ blue as things stand.
 
 `--color-surface-accent` is a light blue for decorative emphasis inside a block:
 an icon chip, a highlight panel. It isn't a section background, so it doesn't
-count against rule 5, and a block that uses it still follows rule 3.
+count against rule 5. Rule 3 applies only when the tinted panel is the whole
+block; a panel inside an open section leaves that section's background to rules
+2 and 5.
 
 It is 1.27:1 on white and 1.20:1 on paper, so it reads on either. Every text
 token passes AA on it (`--color-text-muted` is the lowest, at 5.3:1). Give a
