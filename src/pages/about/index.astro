@@ -62,17 +62,23 @@ const divisions = [
 	 * again on a phone. A threshold under 3 × a readable item keeps it from
 	 * going 2 + 1.
 	 */
+	/*
+	 * Dividers: a 1px gap over the edge color, so they follow the switcher
+	 * between a row and a stack without per-direction borders.
+	 */
 	.divisions {
-		--switcher-gap: var(--space-l);
+		--switcher-gap: 1px;
 		--switcher-threshold: 40rem;
 
-		padding: var(--space-l);
+		overflow: hidden;
 		border: 1px solid var(--color-border-accent-subtle);
 		border-radius: var(--radius-xl);
-		background: var(--color-surface-accent);
+		background: var(--color-border-accent-subtle);
 	}
 
 	.division {
+		padding: var(--space-s) var(--space-m);
+		background: var(--color-surface-accent);
 		--stack-gap: var(--space-2xs);
 
 		color: var(--color-text-accent);
@@ -115,7 +121,7 @@ const divisions = [
 		<div class="mission | sidebar" data-side="end">
 			<div class="mission-text | stack">
 				<h2 id="mission-heading">Our Mission</h2>
-				<p>
+				<p class="text-large">
 					When serious illness affects one person, the whole family feels it.
 					Jewish Caring Network provides free, personalized support to families
 					facing serious, long-term, or life-threatening illness. From meals and
@@ -124,7 +130,7 @@ const divisions = [
 					another, with their privacy and dignity at heart.
 				</p>
 				<h3>How it began</h3>
-				<p>
+				<p class="text-large">
 					In 1996, when a young Baltimore father named Jordan was diagnosed with
 					cancer, friends and neighbors brought meals and raised funds for his
 					family. That effort grew into Jewish Caring Network.
@@ -142,7 +148,7 @@ const divisions = [
 						<h3>
 							{item.href ? <a href={item.href}>{item.title}</a> : item.title}
 						</h3>
-						<p>{item.text}</p>
+						<p class="text-small">{item.text}</p>
 					</li>
 				))}
 			</ul>

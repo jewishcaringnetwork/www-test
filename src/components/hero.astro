@@ -120,6 +120,22 @@ const illustration = props.image?.src.format === 'svg' || undefined;
 	}
 
 	/*
+	 * Without a photo the text has the row to itself. Balancing would halve a
+	 * two-line heading, so it wraps at a display measure instead, and the lead
+	 * runs to the long end of a readable line (about 80 characters).
+	 */
+	.hero:not(:has(> .media)) {
+		h1 {
+			max-inline-size: 18em;
+			text-wrap: wrap;
+		}
+
+		.lead {
+			max-inline-size: 45rem;
+		}
+	}
+
+	/*
 	 * 16px between the heading and the lead (a step up from cards' 12px, for
 	 * the display heading), and 24px above the action row, as in cards
 	 * (src/css/block/card.css). Overrides go on the later child: the stack's
