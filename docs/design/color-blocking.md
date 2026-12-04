@@ -53,9 +53,11 @@ count against rule 5. Rule 3 applies only when the tinted panel is the whole
 block; a panel inside an open section leaves that section's background to rules
 2 and 5.
 
-It is 1.27:1 on white and 1.20:1 on paper, so it reads on either. Every text
-token passes AA on it (`--color-text-muted` is the lowest, at 5.3:1). Give a
-tinted panel a `--color-border-subtle` edge when its outline matters.
+The tint is only 1.11:1 on white and 1.04:1 on paper, so a tinted panel takes a
+`--color-border-accent-subtle` edge (1.27:1 on white, 1.20:1 on paper), about as
+strong as a card's `--color-border-subtle`. A small shape like an icon chip can
+go without one. Every text token passes AA on the tint (`--color-text-muted` is
+the lowest, at 6.0:1).
 
 ## Where it lives
 
