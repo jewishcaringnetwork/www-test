@@ -33,10 +33,7 @@ const moreLinks: NavLink[] = [
 	 * the nav's own top gap stays the page's.
 	 */
 	.more {
-		--container-size: 40rem;
-
 		padding-inline: var(--gutter);
-		text-align: center;
 
 		> .stack {
 			--stack-gap: var(--space-2xs);
@@ -49,8 +46,6 @@ const moreLinks: NavLink[] = [
 
 		ul {
 			--cluster-gap: var(--space-3xs) var(--space-m);
-
-			justify-content: center;
 		}
 
 		a {
@@ -61,7 +56,7 @@ const moreLinks: NavLink[] = [
 	}
 </style>
 
-<Layout title="Page not found">
+<Layout title="Page not found" measure="prose">
 	<Hero {...hero}>
 		<p slot="eyebrow" class="status | text-label">Error 404</p>
 		<Fragment slot="actions">
