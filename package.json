@@ -14,7 +14,7 @@
 		"lint": "\"$npm_execpath\" run lint:fmt && \"$npm_execpath\" run lint:tokens && \"$npm_execpath\" run lint:types",
 		"lint:fmt": "dprint check",
 		"lint:tokens": "sugarcube lint",
-		"lint:types": "astro sync && tsc --noEmit --runExternalCode",
+		"lint:types": "tsc --noEmit && astro check",
 		"format": "dprint fmt"
 	},
 	"dependencies": {
@@ -26,13 +26,13 @@
 		"satteri": "^0.11.7"
 	},
 	"devDependencies": {
-		"@astrojs/ts-content-mapper": "^0.2.0",
+		"@astrojs/check": "^0.9.12",
 		"@playwright/test": "^1.65.2",
 		"@sugarcube-sh/cli": "^0.1.28",
 		"@sugarcube-sh/vite": "^0.1.28",
 		"@types/node": "^26.6.11",
 		"dprint": "^0.66.1",
-		"typescript": "7.1.0-beta"
+		"typescript": "^6.0.3"
 	},
 	"packageManager": "pnpm@12.18.0"
 }
