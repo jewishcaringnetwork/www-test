@@ -1,4 +1,5 @@
 import sitemap from '@astrojs/sitemap';
+import svelte, { vitePreprocess } from '@astrojs/svelte';
 import sugarcube from '@sugarcube-sh/vite';
 import { defineConfig } from 'astro/config';
 
@@ -13,6 +14,9 @@ export default defineConfig({
 		inlineStylesheets: 'never',
 	},
 	integrations: [
+		svelte({
+			preprocess: vitePreprocess(),
+		}),
 		sitemap(),
 	],
 	vite: {
