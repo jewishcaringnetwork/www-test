@@ -240,20 +240,21 @@ const illustration = props.image?.src.format === 'svg' || undefined;
 			</div>
 		)}
 	</div>
-	{slottedMedia ? (
+	{slottedMedia && (
 		<div class="media">
 			<slot name="media" />
 		</div>
-	) : props.image && (
-		 <div class="media" data-illustration={illustration}>
-			 <Image
-				 src={props.image.src}
-				 alt={props.image.alt}
-				 widths={[480, 720, 960, 1200]}
-				 sizes="(max-width: 60rem) 100vw, 36rem"
-				 loading="eager"
-				 fetchpriority="high"
-			 />
-		 </div>
-	 )}
+	)}
+	{!slottedMedia && props.image && (
+		<div class="media" data-illustration={illustration}>
+			<Image
+				src={props.image.src}
+				alt={props.image.alt}
+				widths={[480, 720, 960, 1200]}
+				sizes="(max-width: 60rem) 100vw, 36rem"
+				loading="eager"
+				fetchpriority="high"
+			/>
+		</div>
+	)}
 </header>
