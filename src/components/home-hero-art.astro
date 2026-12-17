@@ -590,6 +590,16 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 		}
 
 		function stop() {
+			// Disabling the focused button would drop focus to the page's start.
+			// The frame takes it instead, so the ring stays where it was and
+			// Tab carries on from the same place.
+			const frame = art.parentElement;
+			if (document.activeElement === art && frame) {
+				const untab = () => frame.removeAttribute('tabindex');
+				frame.tabIndex = -1;
+				frame.addEventListener('blur', untab, { once: true });
+				frame.focus({ preventScroll: true });
+			}
 			layout = null;
 			sync();
 			shown.clear();
