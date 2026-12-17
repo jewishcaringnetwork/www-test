@@ -168,16 +168,17 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 	 * A service card: a small raised panel with an icon tile and a label. Its
 	 * own class, not the card block's, so that block's padding and variants
 	 * don't leak in. It's sized to fit the box the orbit layout was measured
-	 * for (`card` in LAYOUTS), in rem so the box grows with the text: the tight
-	 * inset keeps a four-line label inside it. The box is also a hard cap, so
-	 * a text-spacing override (taller lines, wider letters) cuts the label
-	 * short rather than letting cards overlap; they're decoration, and the
-	 * services are listed in full elsewhere. The border keeps its edge where
-	 * it overlaps the white disc. The label's zero basis keeps the cluster on
-	 * one row beside the tile.
+	 * for (`card` in LAYOUTS), in rem so the box grows with the text. Wide
+	 * cards squeeze their block inset to keep a three-line label in the box;
+	 * narrow ones, on phones, use smaller text and the full inset. The box is
+	 * also a hard cap, so a text-spacing override (taller lines, wider
+	 * letters) cuts the label short rather than letting cards overlap;
+	 * they're decoration, and the services are listed in full elsewhere. The
+	 * border keeps its edge where it overlaps the white disc. The label's
+	 * zero basis keeps the cluster on one row beside the tile.
 	 *
-	 * Card properties: `--w`, `--h` (box) and `--lines` (label lines), set
-	 * from the layout.
+	 * Card properties: `--w`, `--h` (box), `--lines` (label lines) and
+	 * `--pad` (block inset), set from the layout.
 	 */
 	.orbit-card {
 		--x: var(--x-wide, 0);
@@ -185,6 +186,7 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 		--w: var(--card-w-wide, none);
 		--h: var(--card-h-wide, none);
 		--lines: var(--card-lines-wide, none);
+		--pad: calc(var(--space-3xs) / 2);
 		--cluster-gap: var(--space-3xs);
 		/* Safe, so an over-tall label is cut at the bottom, not both ends */
 		--cluster-valign: safe center;
@@ -192,7 +194,7 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 		max-inline-size: var(--w);
 		max-block-size: var(--h);
 		overflow: hidden;
-		padding: calc(var(--space-3xs) / 2);
+		padding: var(--pad);
 		padding-inline-end: var(--space-2xs);
 		border: 1px solid var(--color-border-subtle);
 		border-radius: var(--radius-m);
@@ -212,6 +214,8 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 			--w: var(--card-w-narrow, none);
 			--h: var(--card-h-narrow, none);
 			--lines: var(--card-lines-narrow, none);
+			--pad: var(--space-3xs);
+			font-size: var(--font-size-xs);
 
 			&[data-wide-only] {
 				display: none;
@@ -230,7 +234,7 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 		min-inline-size: 0;
 		max-block-size: round(
 			down,
-			calc(var(--h) - var(--space-3xs) - 2px),
+			calc(var(--h) - 2 * var(--pad) - 2px),
 			1lh
 		);
 		overflow: hidden;

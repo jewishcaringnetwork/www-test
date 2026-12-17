@@ -78,7 +78,7 @@ describe('layoutFor', () => {
 	// small for them at 20px.
 	it('scales the thresholds with the root font size', () => {
 		const scale = 20 / ROOT_PX;
-		assert.equal(layoutFor(wide.minWidth, 20), null);
+		assert.notEqual(layoutFor(wide.minWidth, 20)?.name, 'wide');
 		assert.equal(layoutFor(wide.minWidth * scale - 1, 20)?.name, 'narrow');
 		assert.equal(layoutFor(wide.minWidth * scale, 20)?.name, 'wide');
 		assert.equal(layoutFor(narrow.minWidth, 20), null);

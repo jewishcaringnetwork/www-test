@@ -19,13 +19,14 @@ export interface Layout {
 // the geometry the same at any root: larger text just means a smaller frame.
 export const ROOT_PX = 16;
 
-// Card boxes are measured from real cards at --font-size-s in the body font
-// (system-ui; cards don't use the heading font): wide wraps to at most 3
-// lines, narrow to 4. Each minWidth is a little above the narrowest frame
-// where that box fits every spot without touching: at minWidth the tightest
-// moment of a turn leaves about 1px (narrow) to 2.5px (wide) between boxes or
-// to the frame's edge. Real labels are shorter than the box, so on screen
-// the gaps are larger. Wide first: layoutFor takes the first layout the
+// Card boxes are measured from real cards, all labels, in the body font
+// (system-ui; cards don't use the heading font): wide at --font-size-s wraps
+// to at most 3 lines; narrow, on phones, uses --font-size-xs and also wraps
+// to 3. Each minWidth is a few px above the narrowest frame where that box
+// fits every spot without touching (wide ~430px, narrow ~340px): at minWidth
+// the tightest moment of a turn leaves about 2–2.5px between boxes or to the
+// frame's edge. Radii sit mid-way in the passing range so small box changes
+// don't tip the geometry. Wide first: layoutFor takes the first layout the
 // frame is wide enough for.
 export const LAYOUTS: readonly [wide: Layout, narrow: Layout] = [
 	{
@@ -41,13 +42,13 @@ export const LAYOUTS: readonly [wide: Layout, narrow: Layout] = [
 		name: 'narrow',
 		spots: 4,
 		visible: 2,
-		minWidth: 372,
-		// Balanced between the orbit at minWidth and the two still cards (top
-		// and bottom) at STILL_MIN_WIDTH; either way the tightest gap is under
-		// 1px of the box.
-		rx: 0.32,
-		ry: 0.2325,
-		card: { w: 132, h: 75, lines: 4 },
+		// The frame on a 393px phone; the hero's gutters take ~47px.
+		minWidth: 346,
+		rx: 0.304,
+		// Also low enough that the two still cards (top and bottom) fit a
+		// STILL_MIN_WIDTH frame.
+		ry: 0.2625,
+		card: { w: 132, h: 54, lines: 3 },
 	},
 ];
 
