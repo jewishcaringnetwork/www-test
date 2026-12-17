@@ -14,6 +14,9 @@ Human-maintained. AI tools should never edit; propose changes in chat instead.
   should be self-explanatory.
 - Comments may briefly state the "what", as long as it's conceptual & not
   something which can be inferred.
+- Components are Astro by default. Use Svelte only where the markup or
+  client-side JS would be simpler and clearer than the Astro version. See
+  ADR 10.
 
 ## Gotchas
 
@@ -34,14 +37,13 @@ Schemas will be the MCP tool inputs, so write descriptions for a model reader.
 ## CSS
 
 CUBE CSS ([cube.fyi](https://cube.fyi)). Kochav provides the global and
-composition layers and a baseline of utilities (currently just
-`.visually-hidden`). Project utilities go in `src/css/utility/`; project blocks
-go in `src/css/block/`.
+composition layers and a baseline of utilities. Project utilities go in
+`src/css/utility/`; project blocks go in `src/css/block/`.
 
 - One-off styles stay in the component's scoped `<style>`.
-- Before writing CSS for something, check `src/css/utility/` and Kochav's
-  utilities for an existing class. Add a new utility only for a single-purpose
-  rule used by more than one block.
+- Before writing CSS for something, check `src/css/` and `@kochav/css` for an
+  existing class. Add a new utility only for a single-purpose rule used by more
+  than one block.
 - Tokens only; no raw color, spacing, radius or shadow values. Components should
   reach for semantic tokens (`--color-text-muted`) over palette primitives. If
   no semantic token fits, ask instead of using a primitive or inventing one.

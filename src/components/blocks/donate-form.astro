@@ -1,89 +1,88 @@
 ---
 /**
- * JCN's Admire donation form in an iframe (docs/adr/0006). Gifts, receipts
- * and the form's look are Admire's.
+ * The donate form (docs/adr/0011), with giving by check beside it as an
+ * equal way to give: it's also the way to give without JavaScript or while
+ * the payment processor is down.
  *
- * Fund preselect: `/donate?fund=tikva-house` preselects "Tikva House" in the
- * form's Funds dropdown. The page is static, so a small inline script reads
- * the query and sets the iframe `src`. Only slugs from `funds.ts` get
- * through; anything else leaves the plain form.
+ * - Fund preselect: `/donate?fund=tikva-house` chooses that fund. Only
+ *   slugs from `funds.ts` get through; anything else leaves General.
+ * - Card details go into Sola's own fields, so the form can't work without
+ *   JavaScript; then it's hidden and the check option stays.
+ * - Sending: the script posts the gift to the donate function and shows the
+ *   thank-you in place, or an alert above the button with the form left
+ *   filled in.
  *
- * Size: Admire has no resize script and the frame is cross-origin, so the
- * frame's size is fixed per layout. Admire's page is `min-height: 100vh`, so
- * any sideways overflow in the frame adds both scrollbars. Measured 11/23:
- *
- * - Width: from about 540 to 690px of frame width, Admire's card sits
- *   off-centre and overflows by up to 40px. So the frame is at most 520px
- *   wide (narrow layout) until the container fits the wide layout at 704px.
- *   The narrow layout still overflows by 2-4px, even on Admire's own page;
- *   phones overlay their scrollbars, so that's a 2px sideways pan there.
- *   Desktop browsers with classic scrollbars show both in a narrow window.
- * - Centring: in the wide layout Admire centres a 510px box and lets its
- *   600px card overflow it to the right, so the card sits 45px right of
- *   centre. The frame is 90px wider than the panel and shifted left by that
- *   much, with the panel clipping it, which centres the card. Nothing in the
- *   frame starts within 90px of its left edge.
- * - Height, as it renders in the embed (Cloudflare check included): about
- *   1250px wide and 1400px narrow by default, and 168px more with "Monthly"
- *   and "Enter address manually". The frame starts at the default height,
- *   so there's no empty band under the form. The first time focus moves
- *   into the frame (a click or Tab), it grows to fit the expanded form; the
- *   parent page can't see inside the frame, so it can't grow on the exact
- *   click. Anything taller scrolls inside the frame rather than being cut
- *   off, so `scrolling` stays on.
- *
- * Re-measure if Admire changes the form.
+ * TODO(#40): the function (`/api/donate`) and Sola's card fields don't exist
+ * yet, so every gift ends in the "didn't go through" alert.
  */
 import CharityRatings from '~/components/charity-ratings.astro';
+import DonateFields from '~/components/form/donate-fields.svelte';
 import Phosphor from '~/components/phosphor.astro';
-import { donateEmbedSrc, funds, fundSlug } from '~/schemas/funds';
+import Button from '~/components/ui/button.astro';
+import { org } from '~/config';
 import Section from './section.astro';
 
-const src = donateEmbedSrc();
-const srcBySlug = Object.fromEntries(
-	funds.map((fund) => [fundSlug(fund), donateEmbedSrc(fund)]),
-);
+const { address } = org;
 ---
 
 <style>
-	.embed {
-		--admire-offset: 90px;
-
-		container-type: inline-size;
-		max-inline-size: 704px;
+	.layout {
+		--sidebar-gap: var(--space-xl) var(--space-2xl);
+		--sidebar-width: 18rem;
 	}
 
-	.panel {
-		overflow: clip;
-		max-inline-size: 520px;
-		border-radius: var(--radius-l);
-		/* A light panel while the form loads, close to Admire's own */
-		background: var(--color-surface-raised);
+	/* A flex gap, not a .stack: hidden inputs, the honeypot and an empty
+	   alert take no gap */
+	form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-xl);
+	}
 
-		@container (min-width: 704px) {
-			max-inline-size: none;
+	/* The script toggles `hidden`; the flex and stack rules would undo it */
+	[hidden] {
+		display: none !important;
+	}
+
+	/* On phones the check option is below the whole form, so point to it */
+	.by-check-link {
+		margin-block-end: 0;
+		color: var(--color-text-muted);
+	}
+
+	.submit {
+		--stack-gap: var(--space-s);
+
+		p {
+			display: flex;
+			align-items: center;
+			gap: var(--space-3xs);
+			margin-block-end: 0;
+			color: var(--color-text-muted);
 		}
 	}
 
-	iframe {
-		display: block;
-		inline-size: 100%;
-		block-size: 1410px;
-		border: 0;
+	/* Plain text beside the form, as on the Contact page: an equal way to
+	   give, not a second card competing with it */
+	.by-check {
+		--stack-gap: var(--space-xs);
 
-		&[data-engaged] {
-			block-size: 1590px;
+		@media (min-width: 60rem) {
+			padding-block-start: var(--space-xl);
 		}
 
-		@container (min-width: 704px) {
-			/* Physical left: Admire's offset doesn't flip with our direction */
-			inline-size: calc(100% + var(--admire-offset));
-			margin-left: calc(-1 * var(--admire-offset));
-			block-size: 1260px;
+		:is(h2, p, address) {
+			margin-block-end: 0;
+		}
 
-			&[data-engaged] {
-				block-size: 1440px;
-			}
+		h2 {
+			color: var(--color-text-accent);
+			font-family: var(--font-family-heading);
+			font-weight: var(--font-weight-medium);
+		}
+
+		address {
+			font-style: normal;
 		}
 	}
 
@@ -98,41 +97,136 @@ const srcBySlug = Object.fromEntries(
 		}
 	}
 
-	.fallback {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-3xs);
+	.noscript {
 		margin-block-end: 0;
-		color: var(--color-text-muted);
+	}
+
+	/* Off-screen, not display: none, so form-filling bots still see it */
+	.honeypot {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.alert {
+		display: flex;
+		gap: var(--space-xs);
+		padding: var(--space-s) var(--space-m);
+		border: 1px solid var(--color-status-danger);
+		border-radius: var(--radius-m);
+		background: var(--color-status-danger-bg);
+		color: var(--color-status-danger);
+
+		&:empty {
+			display: none;
+		}
+
+		p {
+			margin-block-end: 0;
+		}
 
 		a {
-			display: inline-flex;
-			align-items: center;
-			gap: var(--space-3xs);
-			min-block-size: var(--tap-target);
+			color: inherit;
+		}
+	}
+
+	.sent {
+		display: flex;
+		gap: var(--space-s);
+		align-items: flex-start;
+		padding: var(--space-m);
+		border: 1px solid var(--color-status-success);
+		border-radius: var(--radius-m);
+		background: var(--color-status-success-bg);
+		color: var(--color-status-success);
+
+		p {
+			margin-block-end: 0;
 		}
 	}
 </style>
 
 <Section type="form">
-	<div class="embed">
-		<div class="panel">
-			<iframe
-				data-donate-embed
-				title="Donation form"
-				src={src}
-				allow="payment"
-			></iframe>
+	<div class="layout | sidebar" data-side="end">
+		<div class="donate | card" data-size="large">
+			<form
+				method="POST"
+				action="/api/donate"
+				aria-label="Donation form"
+				data-donate-form
+			>
+				<p class="by-check-link | text-body">
+					Prefer to mail a check?{' '}
+					<a href="#give-by-check">Give by check</a>
+				</p>
+				<DonateFields />
+				<div class="alert | text-body" role="alert" data-send-error></div>
+				<template data-declined>
+					<Phosphor name="warning-circle" size={24} />
+					<p>Your card was declined. Check the details or try another card.</p>
+				</template>
+				<template data-unavailable>
+					<Phosphor name="warning-circle" size={24} />
+					<p>
+						Sorry, your gift didn’t go through, and your card wasn’t charged.
+						Please try again in a moment, or{' '}
+						<a href="#give-by-check">give by check</a>.
+					</p>
+				</template>
+				<div class="submit | stack">
+					<div>
+						<Button variant="donate" type="submit" data-submit>Donate</Button>
+					</div>
+					<p class="text-small">
+						<Phosphor name="lock-simple" size={16} />
+						<span>
+							Secured by <a href="https://solapayments.com">Sola</a>. Gifts are
+							tax-deductible as allowed by law.
+						</span>
+					</p>
+				</div>
+				<div class="honeypot" aria-hidden="true">
+					<label>
+						Leave this empty
+						<input name="website" tabindex="-1" autocomplete="off" />
+					</label>
+				</div>
+			</form>
+			<div class="sent | text-body" tabindex="-1" data-sent hidden>
+				<Phosphor name="check-circle" size={24} />
+				<p data-sent-text></p>
+			</div>
+			<noscript>
+				<style is:inline>
+					[data-donate-form] {
+						display: none;
+					}
+				</style>
+				<p class="noscript | text-body">
+					Giving online needs JavaScript. You can{' '}
+					<a href="#give-by-check">give by check</a> instead.
+				</p>
+			</noscript>
 		</div>
+		<aside
+			id="give-by-check"
+			class="by-check | stack"
+			aria-labelledby="give-by-check-heading"
+		>
+			<h2 id="give-by-check-heading" class="text-large">Give by check</h2>
+			<p class="text-body">
+				Make your check payable to {org.legalName} and mail it to:
+			</p>
+			<address class="text-body">
+				{org.legalName}<br />
+				{address.street}<br />
+				{address.city}, {address.state} {address.zip}
+			</address>
+		</aside>
 	</div>
-	<p class="fallback | text-body">
-		Form not loading?
-		<a data-donate-fallback href={src} target="_blank" rel="noopener">
-			Open the donation form in a new tab
-			<Phosphor name="arrow-square-out" size={16} />
-		</a>
-	</p>
 	<div class="ratings | stack">
 		<p class="text-body">
 			Independently rated by Candid and Charity Navigator.
@@ -141,22 +235,127 @@ const srcBySlug = Object.fromEntries(
 	</div>
 </Section>
 
-<script is:inline define:vars={{ srcBySlug }}>
-	const frame = document.querySelector('[data-donate-embed]');
-	const fund = new URLSearchParams(location.search).get('fund');
-	const src = Object.hasOwn(srcBySlug, fund ?? '') ? srcBySlug[fund] : null;
-	if (src) {
-		frame.src = src;
-		document.querySelector('[data-donate-fallback]').href = src;
+<script>
+	import { validate } from '~/components/form/validate';
+
+	const form = document.querySelector<HTMLFormElement>('[data-donate-form]')!;
+	const fund = form.querySelector<HTMLSelectElement>('[name="fund"]')!;
+	const amount = form.querySelector<HTMLInputElement>('[name="amount"]')!;
+	const presets = form.querySelectorAll<HTMLButtonElement>('[data-amount]');
+	const button = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+	const alert = form.querySelector<HTMLElement>('[data-send-error]')!;
+	const wrapper = form.parentElement!;
+	const sent = wrapper.querySelector<HTMLElement>('[data-sent]')!;
+	const sentText = sent.querySelector<HTMLElement>('[data-sent-text]')!;
+
+	const dollars = (value: number) =>
+		value.toLocaleString('en-US', {
+			style: 'currency',
+			currency: 'USD',
+			minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+		});
+
+	let tried = false;
+	let sending = false;
+
+	// Our messages replace the browser's bubbles
+	form.noValidate = true;
+
+	const preset = new URLSearchParams(location.search).get('fund');
+	if (preset && [...fund.options].some((o) => o.value === preset)) {
+		fund.value = preset;
 	}
 
-	// Focus moving into the frame blurs this window; make room for the form
-	// to expand (Monthly, manual address) before it does.
-	const engage = () =>
-		setTimeout(() => {
-			if (document.activeElement !== frame) return;
-			frame.dataset.engaged = '';
-			removeEventListener('blur', engage);
+	/** The amount as typed, or null when it isn't a usable amount yet. */
+	const chosen = () =>
+		amount.validity.valid && amount.valueAsNumber > 0
+			? amount.valueAsNumber
+			: null;
+
+	/** Marks the preset that matches the amount, and puts it on the button. */
+	const sync = () => {
+		const value = chosen();
+		for (const p of presets) {
+			p.setAttribute(
+				'aria-pressed',
+				String(Number(p.dataset.amount) === value),
+			);
+		}
+		button.textContent = value ? `Donate ${dollars(value)}` : 'Donate';
+	};
+
+	for (const p of presets) {
+		p.addEventListener('click', () => {
+			amount.value = p.dataset.amount!;
+			amount.dispatchEvent(new Event('input', { bubbles: true }));
 		});
-	addEventListener('blur', engage);
+	}
+	amount.addEventListener('input', sync);
+
+	const recheck = () => {
+		if (tried) validate(form);
+	};
+	form.addEventListener('input', recheck);
+	form.addEventListener('change', recheck);
+
+	const showAlert = (kind: 'declined' | 'unavailable') => {
+		const content = form.querySelector<HTMLTemplateElement>(
+			`[data-${kind}]`,
+		)!;
+		alert.replaceChildren(content.content.cloneNode(true));
+	};
+
+	form.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		if (sending) return;
+		tried = true;
+		const first = validate(form);
+		if (first) {
+			first.focus();
+			return;
+		}
+
+		sending = true;
+		const label = button.textContent;
+		button.setAttribute('aria-disabled', 'true');
+		button.textContent = 'Sending…';
+		alert.replaceChildren();
+		const data = new FormData(form);
+		// Card details are for Sola alone, never the site's function
+		for (const card of form.querySelectorAll<HTMLInputElement>(
+			'[data-card-field]',
+		)) {
+			data.delete(card.name);
+		}
+		try {
+			const response = await fetch(form.action, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(Object.fromEntries(data)),
+			});
+			// TODO(#40): match the donate function's responses once it exists
+			if (response.status === 402) {
+				showAlert('declined');
+				return;
+			}
+			if (!response.ok) throw new Error(`HTTP ${response.status}`);
+			const fundName = fund.selectedOptions[0]!.text;
+			sentText.textContent = `Thank you, ${
+				data.get('first-name')
+			}. Your gift of ${
+				dollars(chosen()!)
+			} to ${fundName} went through. Your receipt is on its way to ${
+				data.get('email')
+			}.`;
+			form.hidden = true;
+			sent.hidden = false;
+			sent.focus();
+		} catch {
+			showAlert('unavailable');
+		} finally {
+			sending = false;
+			button.removeAttribute('aria-disabled');
+			button.textContent = label;
+		}
+	});
 </script>
