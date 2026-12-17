@@ -149,12 +149,14 @@ const artStyle = {
 	}
 
 	/*
-	 * A small take on the card block (its border and raised surface), sized
-	 * to fit the box the orbit layout was measured for (`card` in LAYOUTS):
-	 * the tight inset keeps a four-line label inside it. The label's zero
-	 * basis keeps the cluster on one row beside the tile.
+	 * A service card: a small raised panel with an icon tile and a label. Its
+	 * own class, not the card block's, so that block's padding and variants
+	 * don't leak in. It's sized to fit the box the orbit layout was measured
+	 * for (`card` in LAYOUTS): the tight inset keeps a four-line label inside
+	 * it. The border keeps its edge where it overlaps the white disc. The
+	 * label's zero basis keeps the cluster on one row beside the tile.
 	 */
-	.card {
+	.orbit-card {
 		--x: var(--x-wide, 0);
 		--y: var(--y-wide, 0);
 		--cluster-gap: var(--space-3xs);
@@ -163,8 +165,11 @@ const artStyle = {
 		max-inline-size: var(--card-w-wide, none);
 		padding: calc(var(--space-3xs) / 2);
 		padding-inline-end: var(--space-2xs);
+		border: 1px solid var(--color-border-subtle);
 		border-radius: var(--radius-m);
+		background: var(--color-surface-raised);
 		box-shadow: var(--shadow-s);
+		color: var(--color-text);
 		font-size: var(--font-size-s);
 		font-weight: var(--font-weight-medium);
 		line-height: var(--leading-tight, 1.2);
@@ -313,7 +318,7 @@ const artStyle = {
 	<span class="cards">
 		{stillCards.map((card) => (
 			<span
-				class="card | cluster"
+				class="orbit-card | cluster"
 				data-tone={card.tone === 'secondary' ? 'secondary' : undefined}
 				data-wide-only={card.wideOnly}
 				style={card.style}
@@ -330,7 +335,7 @@ const artStyle = {
 		<span class="play"><Phosphor name="play-circle" size={24} /></span>
 	</span>
 	<template data-card>
-		<span class="card | cluster">
+		<span class="orbit-card | cluster">
 			<span class="tile"></span>
 			<span class="label"></span>
 		</span>
