@@ -7,7 +7,7 @@
  *
  * The art is one button (pause/play) so the whole frame is the target. It's
  * rendered disabled and hidden from assistive tech, since without the script
- * there's nothing to pause.
+ * there's nothing to pause; the script enables it once motion starts.
  */
 import Phosphor from '~/components/phosphor.astro';
 import {
@@ -231,6 +231,7 @@ const artStyle = {
 
 <button
 	class="art"
+	data-hero-art
 	type="button"
 	aria-label="Pause animation"
 	aria-pressed="false"
@@ -315,7 +316,7 @@ const artStyle = {
 			</g>
 		</svg>
 	</span>
-	<span class="cards">
+	<span class="cards" aria-hidden="true">
 		{stillCards.map((card) => (
 			<span
 				class="orbit-card | cluster"
@@ -348,3 +349,251 @@ const artStyle = {
 		))}
 	</template>
 </button>
+
+<script>
+	/**
+	 * Brings the still art to life: one requestAnimationFrame loop on one
+	 * motion clock turns the disc, drifts the glow and runs the card orbit,
+	 * so pausing, reduced motion and being off screen stop all of it at once.
+	 */
+	import {
+		cardOpacity,
+		easeInOut,
+		type Layout,
+		layoutFor,
+		Orbit,
+		spotOffset,
+		stillSpots,
+		TIMING,
+	} from '~/lib/hero-orbit.ts';
+	import { SERVICE_CARDS, STILL_CARDS } from '~/lib/hero-services.ts';
+	import {
+		MotionClock,
+		readStoredPause,
+		writeStoredPause,
+	} from '~/lib/motion-clock.ts';
+
+	// Glow drift and breathing, in seconds and percent of frame width. Slow
+	// enough to read as light, not movement; both start where the still glow
+	// sits so motion begins without a jump.
+	const GLOW = { loop: 40, rx: 4, ry: 3, breath: 9, dim: 0.6 };
+
+	const art = document.querySelector<HTMLButtonElement>('[data-hero-art]');
+	if (art) animate(art);
+
+	function animate(art: HTMLButtonElement) {
+		const disc = art.querySelector<HTMLElement>('.disc')!;
+		const glow = art.querySelector<HTMLElement>('.glow')!;
+		const deck = art.querySelector<HTMLElement>('.cards')!;
+		const cardTemplate = art.querySelector<HTMLTemplateElement>(
+			'template[data-card]',
+		)!;
+		const icons = art.querySelector<HTMLTemplateElement>(
+			'template[data-icons]',
+		)!;
+		// Kept so the still state can come back after motion stops.
+		const stillCards = [...deck.children].map((el) => el.cloneNode(true));
+		const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+		const storage = () => localStorage;
+		const clock = new MotionClock();
+
+		/** Set while moving; null shows the still state. */
+		let layout: Layout | null = null;
+		let orbit: Orbit;
+		/** Clock times the motion began and the current orbit was built. */
+		let spinStart = 0;
+		let orbitStart = 0;
+		/** Still cards handed to the orbit, by id: they finish their own fade. */
+		let adopted = new Set<number>();
+		/** After a layout change the new cards fade in rather than appear. */
+		let fadeIn = false;
+		const shown = new Map<number, { el: HTMLElement; spot: number }>();
+		let width = 0;
+		let frame = 0;
+
+		if (readStoredPause(storage)) clock.pause('user');
+		if (reduce.matches) clock.pause('reduced');
+		if (document.hidden) clock.pause('hidden');
+
+		function makeCard(label: number): HTMLElement {
+			const service = SERVICE_CARDS[label];
+			const el = cardTemplate.content.firstElementChild!.cloneNode(
+				true,
+			) as HTMLElement;
+			if (service.tone === 'secondary') el.dataset.tone = 'secondary';
+			const icon = icons.content.querySelector(
+				`[data-icon="${service.icon}"]`,
+			)!;
+			el.querySelector('.tile')!.append(
+				icon.firstElementChild!.cloneNode(true),
+			);
+			el.querySelector('.label')!.textContent = service.label;
+			el.style.opacity = '0';
+			deck.append(el);
+			return el;
+		}
+
+		function place(el: HTMLElement, spot: number, spin: number) {
+			const { x, y } = spotOffset(layout!, spot, spin, 100);
+			el.style.setProperty('--x', String(x));
+			el.style.setProperty('--y', String(y));
+		}
+
+		function render(t: number) {
+			const spin = t - spinStart;
+			const age = t - orbitStart;
+			orbit.advance(age);
+
+			disc.style.transform = `rotate(${spin / TIMING.turn}turn)`;
+			const loop = (2 * Math.PI * spin) / GLOW.loop;
+			const gx = GLOW.rx * Math.sin(loop);
+			const gy = GLOW.ry * (1 - Math.cos(loop));
+			glow.style.transform = `translate(${gx}cqi, ${gy}cqi)`;
+			const breath = (1 + Math.cos((2 * Math.PI * spin) / GLOW.breath)) / 2;
+			glow.style.opacity = String(GLOW.dim + (1 - GLOW.dim) * breath);
+
+			// 1 at the handoff, easing to 0 over one fade.
+			const settling = 1 - easeInOut(Math.min(age / TIMING.fade, 1));
+			const live = new Set<number>();
+			for (const card of orbit.cards) {
+				live.add(card.id);
+				let entry = shown.get(card.id);
+				if (!entry) {
+					entry = { el: makeCard(card.label), spot: card.spot };
+					shown.set(card.id, entry);
+				}
+				let opacity = cardOpacity(age - card.born);
+				if (adopted.has(card.id)) opacity = Math.max(opacity, settling);
+				else if (fadeIn) opacity = Math.min(opacity, 1 - settling);
+				place(entry.el, card.spot, spin);
+				entry.el.style.opacity = String(opacity);
+			}
+			for (const [id, { el, spot }] of shown) {
+				if (live.has(id)) continue;
+				// A still card can outlast its orbit slot while it settles. It's
+				// gone before the next card is dealt, and that card can't take a
+				// just-emptied spot anyway, so nothing lands on it.
+				if (adopted.has(id) && settling > 0) {
+					place(el, spot, spin);
+					el.style.opacity = String(settling);
+				} else {
+					el.remove();
+					shown.delete(id);
+				}
+			}
+		}
+
+		function tick(now: number) {
+			frame = 0;
+			render(clock.tick(now));
+			sync();
+		}
+
+		function sync() {
+			if (layout && clock.running) {
+				frame ||= requestAnimationFrame(tick);
+			} else if (frame) {
+				cancelAnimationFrame(frame);
+				frame = 0;
+			}
+		}
+
+		/**
+		 * From the still state. The server's cards become the orbit's first
+		 * cards, same labels on the same spots, so nothing pops on takeover;
+		 * the one the orbit has already begun to fade eases out from full.
+		 */
+		function start(next: Layout) {
+			layout = next;
+			spinStart = orbitStart = clock.time;
+			fadeIn = false;
+			orbit = new Orbit(next, SERVICE_CARDS.length, Math.random, STILL_CARDS);
+			const spots = stillSpots(next);
+			const still = [...deck.children] as HTMLElement[];
+			adopted = new Set();
+			shown.clear();
+			for (const card of orbit.cards) {
+				const el = still[spots.indexOf(card.spot)];
+				el.removeAttribute('data-wide-only');
+				adopted.add(card.id);
+				shown.set(card.id, { el, spot: card.spot });
+			}
+			for (const el of still.slice(spots.length)) el.remove();
+
+			// Together: a focusable button hidden from assistive tech is an error.
+			art.disabled = false;
+			art.removeAttribute('aria-hidden');
+			art.setAttribute('aria-pressed', String(clock.has('user')));
+			render(clock.time);
+			sync();
+		}
+
+		/** Card sizes and spots change with the frame, so start a fresh orbit. */
+		function relayout(next: Layout) {
+			layout = next;
+			orbitStart = clock.time;
+			orbit = new Orbit(next, SERVICE_CARDS.length);
+			for (const { el } of shown.values()) el.remove();
+			shown.clear();
+			adopted = new Set();
+			fadeIn = true;
+			render(clock.time);
+		}
+
+		function stop() {
+			layout = null;
+			sync();
+			shown.clear();
+			deck.replaceChildren(...stillCards.map((el) => el.cloneNode(true)));
+			disc.style.transform = '';
+			glow.style.transform = '';
+			glow.style.opacity = '';
+			art.disabled = true;
+			art.setAttribute('aria-hidden', 'true');
+		}
+
+		function update() {
+			const next = reduce.matches ? null : layoutFor(width);
+			if (!next) {
+				if (layout) stop();
+			} else if (!layout) {
+				start(next);
+			} else if (next !== layout) {
+				relayout(next);
+			}
+		}
+
+		art.addEventListener('click', () => {
+			if (!layout) return;
+			const paused = !clock.has('user');
+			if (paused) clock.pause('user');
+			else clock.resume('user');
+			art.setAttribute('aria-pressed', String(paused));
+			writeStoredPause(storage, paused);
+			sync();
+		});
+
+		reduce.addEventListener('change', () => {
+			if (reduce.matches) clock.pause('reduced');
+			else clock.resume('reduced');
+			update();
+		});
+
+		document.addEventListener('visibilitychange', () => {
+			if (document.hidden) clock.pause('hidden');
+			else clock.resume('hidden');
+			sync();
+		});
+
+		new IntersectionObserver((entries) => {
+			if (entries.at(-1)!.isIntersecting) clock.resume('offscreen');
+			else clock.pause('offscreen');
+			sync();
+		}).observe(art);
+
+		new ResizeObserver((entries) => {
+			width = entries.at(-1)!.contentRect.width;
+			update();
+		}).observe(art);
+	}
+</script>
