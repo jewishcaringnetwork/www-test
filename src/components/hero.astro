@@ -183,6 +183,21 @@ const illustration = props.image?.src.format === 'svg' || undefined;
 			}
 		}
 
+		/*
+		 * Coded art that is a control (the home hero's pause button) shows its
+		 * ring on the frame: inside the frame, the art's moving parts would
+		 * paint over it, and the frame clips anything outside. Same ring as
+		 * the site's (src/css/global/base.css).
+		 */
+		&:has(> :focus-visible) {
+			outline: 2px solid var(--color-focus-ring);
+			outline-offset: 2px;
+		}
+
+		> :global(:focus-visible) {
+			outline: none;
+		}
+
 		img {
 			position: relative;
 			inline-size: 100%;

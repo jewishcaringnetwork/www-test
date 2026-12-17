@@ -98,11 +98,6 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 		color: inherit;
 		font: inherit;
 
-		/* The frame clips overflow, so the ring sits inside the edge */
-		&:focus-visible {
-			outline-offset: calc(-1 * var(--space-3xs));
-		}
-
 		> * {
 			grid-area: 1 / 1;
 		}
