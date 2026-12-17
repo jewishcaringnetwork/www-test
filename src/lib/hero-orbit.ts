@@ -112,21 +112,33 @@ export class Orbit {
 	#nextSpawn: number;
 	#lastEmptied: number | undefined;
 
+	/**
+	 * `first` labels the prefilled cards, in `stillSpots` order, so a page
+	 * already showing the still cards can hand them to the orbit unchanged.
+	 */
 	constructor(
 		layout: Layout,
 		labelCount: number,
 		random: () => number = Math.random,
+		first: readonly number[] = [],
 	) {
 		this.#layout = layout;
 		this.#labelCount = labelCount;
 		this.#random = random;
 		this.#interval = spawnInterval(layout);
 
+		// The given labels count as dealt from the first deck, so none of them
+		// comes round again before every other label has shown.
+		const given = new Set(first.slice(0, layout.visible));
+		if (given.size > 0) {
+			this.#deck = this.#shuffled().filter((label) => !given.has(label));
+		}
+
 		// Start full: the oldest card is already partway through its stay, so the
 		// first load looks like any later moment.
 		const spots = stillSpots(layout);
 		for (let k = layout.visible - 1; k >= 0; k--) {
-			this.#add(spots[k], -(TIMING.fade + k * this.#interval));
+			this.#add(spots[k], -(TIMING.fade + k * this.#interval), first[k]);
 		}
 		this.#nextSpawn = this.#interval - TIMING.fade;
 	}
@@ -162,10 +174,10 @@ export class Orbit {
 		}
 	}
 
-	#add(spot: number, born: number) {
+	#add(spot: number, born: number, label = this.#drawLabel()) {
 		this.#cards.push({
 			id: this.#nextId++,
-			label: this.#drawLabel(),
+			label,
 			spot,
 			born,
 		});

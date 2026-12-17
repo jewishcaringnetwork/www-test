@@ -180,6 +180,26 @@ describe('Orbit', () => {
 			ages.forEach((age, k) => assertClose(age, TIMING.fade + k * G));
 		});
 
+		it(`${layout.name}: can start with given labels on the still spots`, () => {
+			const first = [0, 5, 21].slice(0, layout.visible);
+			const orbit = new Orbit(layout, labelCount, mulberry32(5), first);
+			const spots = stillSpots(layout);
+			for (const card of orbit.cards) {
+				assert.equal(card.label, first[spots.indexOf(card.spot)]);
+			}
+
+			const shown = new Map<number, number>();
+			for (let step = 0; step <= 120 * 60; step++) {
+				orbit.advance(step / 60);
+				assertDistinct(orbit.cards.map((c) => c.label), 'label on screen');
+				for (const card of orbit.cards) shown.set(card.id, card.label);
+			}
+			const labels = [...shown.keys()]
+				.sort((a, b) => a - b)
+				.map((id) => shown.get(id)!);
+			assertDistinct(labels.slice(0, labelCount), 'label in the first deck');
+		});
+
 		it(`${layout.name}: a new deck never deals a label already on screen`, () => {
 			// A small deck reshuffles often, so the deck boundary is exercised
 			// many times; 2·visible + 1 always leaves an off-screen label to deal.
