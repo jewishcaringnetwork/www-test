@@ -111,6 +111,8 @@ const artStyle = {
 	}
 
 	.disc {
+		/* The glow's translate lifts it over a still (untransformed) disc */
+		position: relative;
 		inline-size: calc(var(--disc-size, 0) * 1cqi);
 		aspect-ratio: 1;
 		border-radius: var(--radius-full);
