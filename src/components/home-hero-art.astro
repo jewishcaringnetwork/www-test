@@ -13,6 +13,7 @@ import Phosphor from '~/components/phosphor.astro';
 import {
 	type Layout,
 	LAYOUTS,
+	ROOT_PX,
 	spotOffset,
 	stillSpots,
 } from '~/lib/hero-orbit.ts';
@@ -57,9 +58,18 @@ const artStyle = {
 	'--glow-size': round((glow.r * 2 * 100) / svgWidth),
 	'--glow-x': round((glow.dx * 100) / svgWidth),
 	'--glow-y': round((glow.dy * 100) / svgWidth),
-	'--card-w-wide': `${wide.card.w}px`,
-	'--card-w-narrow': `${narrow.card.w}px`,
+	...cardBox('wide', wide),
+	...cardBox('narrow', narrow),
 };
+
+/** The layout's card box in rem, so it grows with the visitor's text size. */
+function cardBox(name: Layout['name'], { card }: Layout) {
+	return {
+		[`--card-w-${name}`]: `${card.w / ROOT_PX}rem`,
+		[`--card-h-${name}`]: `${card.h / ROOT_PX}rem`,
+		[`--card-lines-${name}`]: card.lines,
+	};
+}
 ---
 
 <style>
@@ -148,23 +158,45 @@ const artStyle = {
 		> * {
 			grid-area: 1 / 1;
 		}
+
+		/*
+		 * STILL_MIN_WIDTH (src/lib/hero-orbit.ts); a test checks it. Larger
+		 * text on a small phone leaves no room for cards, so only the disc
+		 * shows.
+		 */
+		@container hero-art (inline-size < 16.875rem) {
+			display: none;
+		}
 	}
 
 	/*
 	 * A service card: a small raised panel with an icon tile and a label. Its
 	 * own class, not the card block's, so that block's padding and variants
 	 * don't leak in. It's sized to fit the box the orbit layout was measured
-	 * for (`card` in LAYOUTS): the tight inset keeps a four-line label inside
-	 * it. The border keeps its edge where it overlaps the white disc. The
-	 * label's zero basis keeps the cluster on one row beside the tile.
+	 * for (`card` in LAYOUTS), in rem so the box grows with the text: the tight
+	 * inset keeps a four-line label inside it. The box is also a hard cap, so
+	 * a text-spacing override (taller lines, wider letters) cuts the label
+	 * short rather than letting cards overlap; they're decoration, and the
+	 * services are listed in full elsewhere. The border keeps its edge where
+	 * it overlaps the white disc. The label's zero basis keeps the cluster on
+	 * one row beside the tile.
+	 *
+	 * Card properties: `--w`, `--h` (box) and `--lines` (label lines), set
+	 * from the layout.
 	 */
 	.orbit-card {
 		--x: var(--x-wide, 0);
 		--y: var(--y-wide, 0);
+		--w: var(--card-w-wide, none);
+		--h: var(--card-h-wide, none);
+		--lines: var(--card-lines-wide, none);
 		--cluster-gap: var(--space-3xs);
-		--cluster-valign: center;
+		/* Safe, so an over-tall label is cut at the bottom, not both ends */
+		--cluster-valign: safe center;
 		flex-wrap: nowrap;
-		max-inline-size: var(--card-w-wide, none);
+		max-inline-size: var(--w);
+		max-block-size: var(--h);
+		overflow: hidden;
 		padding: calc(var(--space-3xs) / 2);
 		padding-inline-end: var(--space-2xs);
 		border: 1px solid var(--color-border-subtle);
@@ -179,10 +211,12 @@ const artStyle = {
 		translate: calc(var(--x) * 1cqi) calc(var(--y) * 1cqi);
 
 		/* The wide layout's minWidth (src/lib/hero-orbit.ts); a test checks it */
-		@container hero-art (inline-size < 440px) {
+		@container hero-art (inline-size < 27.5rem) {
 			--x: var(--x-narrow, 0);
 			--y: var(--y-narrow, 0);
-			max-inline-size: var(--card-w-narrow, none);
+			--w: var(--card-w-narrow, none);
+			--h: var(--card-h-narrow, none);
+			--lines: var(--card-lines-narrow, none);
 
 			&[data-wide-only] {
 				display: none;
@@ -190,9 +224,23 @@ const artStyle = {
 		}
 	}
 
+	/*
+	 * Clamped to the layout's lines, and to whole lines that fit the card
+	 * (its box less its block padding and border) when a text-spacing
+	 * override makes lines taller.
+	 */
 	.label {
+		display: -webkit-box;
 		flex: 1 1 0;
 		min-inline-size: 0;
+		max-block-size: round(
+			down,
+			calc(var(--h) - var(--space-3xs) - 2px),
+			1lh
+		);
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: var(--lines);
 	}
 
 	/* Flex so the icon sets the tile's height, not the label's line box */
@@ -364,6 +412,7 @@ const artStyle = {
 		type Layout,
 		layoutFor,
 		Orbit,
+		ROOT_PX,
 		spotOffset,
 		stillSpots,
 		TIMING,
@@ -558,7 +607,12 @@ const artStyle = {
 		}
 
 		function update() {
-			const next = reduce.matches ? null : layoutFor(width);
+			// Read each time: cards are sized in rem, so the layout depends on
+			// the root font size as well as the frame.
+			const rootPx = parseFloat(
+				getComputedStyle(document.documentElement).fontSize,
+			) || ROOT_PX;
+			const next = reduce.matches ? null : layoutFor(width, rootPx);
 			if (!next) {
 				if (layout) stop();
 			} else if (!layout) {

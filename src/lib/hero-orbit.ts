@@ -5,20 +5,28 @@ export interface Layout {
 	name: 'wide' | 'narrow';
 	spots: number;
 	visible: number;
-	/** px; smallest frame width this layout serves */
+	/** px at a 16px root; smallest frame width this layout serves */
 	minWidth: number;
 	/** ellipse radii as fractions of frame width */
 	rx: number;
 	ry: number;
-	/** px, the largest card box (longest label) */
-	card: { w: number; h: number };
+	/** px at a 16px root, the largest card box, and the label lines it holds */
+	card: { w: number; h: number; lines: number };
 }
 
-// Card boxes are measured from real cards at --font-size-s: wide wraps to at
-// most 3 lines, narrow to 4. Each minWidth is the frame width where that box
-// first fits every spot without touching, with a few px of margin; radii sit
-// mid-way in the passing range so small box changes don't tip the geometry.
-// Wide first: layoutFor takes the first layout the frame is wide enough for.
+// Card text is set in rem, so every px size here is "px at a 16px root" and
+// scales with the visitor's font size. Comparing frame width ÷ root size keeps
+// the geometry the same at any root: larger text just means a smaller frame.
+export const ROOT_PX = 16;
+
+// Card boxes are measured from real cards at --font-size-s in the body font
+// (system-ui; cards don't use the heading font): wide wraps to at most 3
+// lines, narrow to 4. Each minWidth is a little above the narrowest frame
+// where that box fits every spot without touching: at minWidth the tightest
+// moment of a turn leaves about 1px (narrow) to 2.5px (wide) between boxes or
+// to the frame's edge. Real labels are shorter than the box, so on screen
+// the gaps are larger. Wide first: layoutFor takes the first layout the
+// frame is wide enough for.
 export const LAYOUTS: readonly [wide: Layout, narrow: Layout] = [
 	{
 		name: 'wide',
@@ -27,23 +35,39 @@ export const LAYOUTS: readonly [wide: Layout, narrow: Layout] = [
 		minWidth: 440,
 		rx: 0.3225,
 		ry: 0.29,
-		card: { w: 150, h: 58 },
+		card: { w: 150, h: 58, lines: 3 },
 	},
 	{
 		name: 'narrow',
 		spots: 4,
 		visible: 2,
 		minWidth: 372,
-		rx: 0.3175,
-		// Low enough that the two still cards (top and bottom) fit a 288px frame.
-		ry: 0.24,
-		card: { w: 132, h: 75 },
+		// Balanced between the orbit at minWidth and the two still cards (top
+		// and bottom) at STILL_MIN_WIDTH; either way the tightest gap is under
+		// 1px of the box.
+		rx: 0.32,
+		ry: 0.2325,
+		card: { w: 132, h: 75, lines: 4 },
 	},
 ];
 
-/** null below the narrow layout: frames too small to orbit show the still art. */
-export function layoutFor(frameWidth: number): Layout | null {
-	return LAYOUTS.find((l) => frameWidth >= l.minWidth) ?? null;
+/**
+ * px at a 16px root. Below it the still cards are hidden and only the disc
+ * shows; a 320px phone at the default size has a ~273px frame, so this only
+ * applies at larger text sizes.
+ */
+export const STILL_MIN_WIDTH = 270;
+
+/**
+ * null below the narrow layout: frames too small to orbit show the still art.
+ * `rootPx` is the root font size the frame is shown at.
+ */
+export function layoutFor(
+	frameWidth: number,
+	rootPx: number = ROOT_PX,
+): Layout | null {
+	const width = (frameWidth * ROOT_PX) / rootPx;
+	return LAYOUTS.find((l) => width >= l.minWidth) ?? null;
 }
 
 /** Seconds. `overlap` is the share of a fade that a new card's fade-in overlaps

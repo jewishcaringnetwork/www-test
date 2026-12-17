@@ -7,8 +7,10 @@ import {
 	layoutFor,
 	LAYOUTS,
 	Orbit,
+	ROOT_PX,
 	spawnInterval,
 	spotOffset,
+	STILL_MIN_WIDTH,
 	stillSpots,
 	TIMING,
 } from './hero-orbit.ts';
@@ -71,6 +73,18 @@ describe('layoutFor', () => {
 		assert.equal(layoutFor(wide.minWidth)?.name, 'wide');
 		assert.equal(layoutFor(1200)?.name, 'wide');
 	});
+
+	// Cards grow with the root size, so a frame that fits them at 16px is too
+	// small for them at 20px.
+	it('scales the thresholds with the root font size', () => {
+		const scale = 20 / ROOT_PX;
+		assert.equal(layoutFor(wide.minWidth, 20), null);
+		assert.equal(layoutFor(wide.minWidth * scale - 1, 20)?.name, 'narrow');
+		assert.equal(layoutFor(wide.minWidth * scale, 20)?.name, 'wide');
+		assert.equal(layoutFor(narrow.minWidth, 20), null);
+		assert.equal(layoutFor(narrow.minWidth * scale - 1, 20), null);
+		assert.equal(layoutFor(narrow.minWidth * scale, 20)?.name, 'narrow');
+	});
 });
 
 describe('stillSpots', () => {
@@ -116,9 +130,10 @@ describe('geometry', () => {
 	}
 
 	// Below narrow.minWidth nothing orbits, but the still art still uses
-	// narrow's still spots; 288px is the frame on a 320px phone.
-	it('narrow still cards fit down to a 288px frame', () => {
-		for (let width = 288; width < narrow.minWidth; width++) {
+	// narrow's still spots, and hides its cards below STILL_MIN_WIDTH. A 320px
+	// phone at the default text size has a ~273px frame.
+	it(`narrow still cards fit down to a ${STILL_MIN_WIDTH}px frame`, () => {
+		for (let width = STILL_MIN_WIDTH; width < narrow.minWidth; width++) {
 			assertFits(narrow, stillSpots(narrow), 0, width);
 		}
 	});
