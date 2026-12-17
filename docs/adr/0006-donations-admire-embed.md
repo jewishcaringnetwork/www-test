@@ -1,6 +1,6 @@
 # 6. v1 donations use Admire's embedded form
 
-- Status: accepted; to be replaced before launch
+- Status: accepted; to be replaced before launch by ADR 11
   (jewishcaringnetwork/www-test#40)
 - Date: 2026-11-23
 - Updated: 2026-11-23, after building the embed
@@ -68,8 +68,8 @@ account, so choosing "Tikva House" there is misleading. The embed has to be
 replaced with a custom donation form before launch, probably charging through
 Sola, so Tikva House gifts can reach their own account. The rejected
 alternative's concerns above (Admire donor records, duplicate charges, monthly
-gifts, a Sola API key) now have to be solved rather than avoided. A new ADR
-records the decision once it's made.
+gifts, a Sola API key) now have to be solved rather than avoided. ADR 11
+(`0011-custom-donation-form.md`) records how.
 
 ## Open questions
 
