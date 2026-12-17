@@ -454,6 +454,14 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 		/** After a layout change the new cards fade in rather than appear. */
 		let fadeIn = false;
 		const shown = new Map<number, { el: HTMLElement; spot: number }>();
+		/**
+		 * The previous layout's cards, fading out on its spots over one fade
+		 * from the opacity they had when the layout changed.
+		 */
+		const leaving = new Map<
+			HTMLElement,
+			{ spot: number; layout: Layout; from: number }
+		>();
 		let width = 0;
 		let frame = 0;
 
@@ -479,8 +487,13 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 			return el;
 		}
 
-		function place(el: HTMLElement, spot: number, spin: number) {
-			const { x, y } = spotOffset(layout!, spot, spin, 100);
+		function place(
+			el: HTMLElement,
+			spot: number,
+			spin: number,
+			on: Layout = layout!,
+		) {
+			const { x, y } = spotOffset(on, spot, spin, 100);
 			el.style.setProperty('--x', String(x));
 			el.style.setProperty('--y', String(y));
 		}
@@ -498,8 +511,9 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 			const breath = (1 + Math.cos((2 * Math.PI * spin) / GLOW.breath)) / 2;
 			glow.style.opacity = String(GLOW.dim + (1 - GLOW.dim) * breath);
 
-			// Eases over one fade after a takeover, so cards that were already on
-			// screen leave, and new ones arrive, at the orbit's usual pace.
+			// Eases over one fade after a takeover or layout change, so cards
+			// that were already on screen leave, and new ones arrive, at the
+			// orbit's usual pace.
 			const settling = 1 - easeInOut(Math.min(age / TIMING.fade, 1));
 			const live = new Set<number>();
 			for (const card of orbit.cards) {
@@ -526,6 +540,15 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 				} else {
 					el.remove();
 					shown.delete(id);
+				}
+			}
+			for (const [el, card] of leaving) {
+				if (settling > 0) {
+					place(el, card.spot, spin, card.layout);
+					el.style.opacity = String(card.from * settling);
+				} else {
+					el.remove();
+					leaving.delete(el);
 				}
 			}
 		}
@@ -577,15 +600,28 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 
 		/** Card sizes and spots change with the frame, so start a fresh orbit. */
 		function relayout(next: Layout) {
+			// A paused clock renders no more frames, so fading would leave the
+			// new cards invisible, and the old ones half there, until the
+			// visitor resumes. Paused, the swap is immediate instead.
+			fadeIn = clock.running;
+			for (const [el, card] of leaving) {
+				if (fadeIn) card.from = Number(el.style.opacity);
+				else el.remove();
+			}
+			if (!fadeIn) leaving.clear();
+			for (const { el, spot } of shown.values()) {
+				if (fadeIn) {
+					const from = Number(el.style.opacity);
+					leaving.set(el, { spot, layout: layout!, from });
+				} else {
+					el.remove();
+				}
+			}
+			shown.clear();
+			adopted = new Set();
 			layout = next;
 			orbitStart = clock.time;
 			orbit = new Orbit(next, SERVICE_CARDS.length);
-			for (const { el } of shown.values()) el.remove();
-			shown.clear();
-			adopted = new Set();
-			// A paused clock renders no more frames, so fading in would leave
-			// the new cards invisible until the visitor resumes.
-			fadeIn = clock.running;
 			render(clock.time);
 		}
 
@@ -603,6 +639,7 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 			layout = null;
 			sync();
 			shown.clear();
+			leaving.clear();
 			deck.replaceChildren(...stillCards.map((el) => el.cloneNode(true)));
 			disc.style.transform = '';
 			glow.style.transform = '';
