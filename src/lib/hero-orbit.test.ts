@@ -201,8 +201,12 @@ describe('Orbit', () => {
 
 		it(`${layout.name}: a large jump does not burst cards`, () => {
 			const orbit = new Orbit(layout, labelCount, mulberry32(3));
+			const lastId = () => Math.max(...orbit.cards.map((c) => c.id));
 			orbit.advance(10);
+			const before = lastId();
 			orbit.advance(610);
+			assert.ok(lastId() - before <= layout.visible, 'spawned too many');
+			assert.ok(orbit.cards.length >= layout.visible);
 			assert.ok(orbit.cards.length <= layout.visible + 1);
 			assertDistinct(orbit.cards.map((c) => c.spot), 'spot');
 		});
