@@ -306,66 +306,7 @@ const headingId = props.heading ? `${props.form}-form-heading` : undefined;
 </Section>
 
 <script>
-	type Control = HTMLInputElement | HTMLTextAreaElement;
-
-	const problem = (control: Control) => {
-		const { validity, dataset } = control;
-		if (validity.valueMissing) return dataset.missing ?? null;
-		if (validity.typeMismatch || validity.patternMismatch) {
-			return dataset.invalid ?? null;
-		}
-		return null;
-	};
-
-	/** Sets the owner's error line and marks `invalid` among `controls`. */
-	const show = (
-		owner: HTMLElement,
-		message: string | null,
-		controls: Control[],
-		invalid: Control[],
-	) => {
-		const error = document.getElementById(owner.dataset.errorId ?? '');
-		if (error) {
-			error.hidden = !message;
-			error.querySelector('[data-error-text]')!.textContent = message ?? '';
-		}
-		for (const control of controls) {
-			if (invalid.includes(control)) {
-				control.setAttribute('aria-invalid', 'true');
-			} else control.removeAttribute('aria-invalid');
-		}
-	};
-
-	/** Shows or clears every error; returns the first control to fix. */
-	const validate = (form: HTMLFormElement): Control | null => {
-		let first: Control | null = null;
-		const owners = form.querySelectorAll<HTMLElement>(
-			'[data-field]:not([data-grouped]), [data-require-one]',
-		);
-		for (const owner of owners) {
-			if (owner instanceof HTMLFieldSetElement) {
-				const controls = [
-					...owner.querySelectorAll<Control>('[data-field]'),
-				];
-				const empty = controls.every((c) => !c.value.trim());
-				const wrong = controls.find((c) => problem(c));
-				const message = empty
-					? owner.dataset.missing ?? null
-					: wrong
-					? problem(wrong)
-					: null;
-				const invalid = empty ? controls : wrong ? [wrong] : [];
-				show(owner, message, controls, invalid);
-				first ??= invalid[0] ?? null;
-			} else {
-				const control = owner as Control;
-				const message = problem(control);
-				show(control, message, [control], message ? [control] : []);
-				if (message) first ??= control;
-			}
-		}
-		return first;
-	};
+	import { validate } from '~/components/form/validate';
 
 	for (
 		const form of document.querySelectorAll<HTMLFormElement>(

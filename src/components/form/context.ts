@@ -34,3 +34,12 @@ export { setGroupContext };
 /** The group context, or undefined for a field outside a group. */
 export const findGroupContext = () =>
 	hasGroupContext() ? getGroupContext() : undefined;
+
+/** Fields in an optional fieldset leave "(optional)" to its legend. */
+const [getFieldsetContext, setFieldsetContext, hasFieldsetContext] =
+	createContext<{ readonly optional: boolean }>();
+
+export { setFieldsetContext };
+
+export const inOptionalFieldset = () =>
+	hasFieldsetContext() && getFieldsetContext().optional;

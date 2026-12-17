@@ -7,7 +7,8 @@
 
 	Inside a group (field-group.svelte) the group owns the error line and the
 	"at least one" rule, so the field points at the group's error line and is
-	never marked "(optional)".
+	never marked "(optional)". Nor is a field in an optional fieldset
+	(fieldset.svelte), whose legend says it.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -15,6 +16,7 @@
 		type ControlAttrs,
 		findGroupContext,
 		getFormContext,
+		inOptionalFieldset,
 	} from './context';
 	import FieldError from './field-error.svelte';
 	import Hint from './hint.svelte';
@@ -45,6 +47,7 @@
 
 	const form = getFormContext();
 	const group = findGroupContext();
+	const markOptional = !group && !inOptionalFieldset();
 
 	const id = $derived(`${form.id}-${name}`);
 	const hintId = $derived(hint ? `${id}-hint` : undefined);
@@ -66,7 +69,9 @@
 <div class="field">
 	<label for={id} class="text-label" dir="auto">
 		{label}
-		{#if !required && !group}<span class="optional">{' '}(optional)</span>{/if}
+		{#if !required && markOptional}<span class="optional">{
+					' '
+				}(optional)</span>{/if}
 	</label>
 	{#if hint && hintId}<Hint id={hintId} text={hint} />{/if}
 	{#if errorId}<FieldError id={errorId} />{/if}
