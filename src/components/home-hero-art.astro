@@ -452,7 +452,8 @@ const artStyle = {
 			const breath = (1 + Math.cos((2 * Math.PI * spin) / GLOW.breath)) / 2;
 			glow.style.opacity = String(GLOW.dim + (1 - GLOW.dim) * breath);
 
-			// 1 at the handoff, easing to 0 over one fade.
+			// Eases over one fade after a takeover, so cards that were already on
+			// screen leave, and new ones arrive, at the orbit's usual pace.
 			const settling = 1 - easeInOut(Math.min(age / TIMING.fade, 1));
 			const live = new Set<number>();
 			for (const card of orbit.cards) {
@@ -536,7 +537,9 @@ const artStyle = {
 			for (const { el } of shown.values()) el.remove();
 			shown.clear();
 			adopted = new Set();
-			fadeIn = true;
+			// A paused clock renders no more frames, so fading in would leave
+			// the new cards invisible until the visitor resumes.
+			fadeIn = clock.running;
 			render(clock.time);
 		}
 
