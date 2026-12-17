@@ -401,9 +401,12 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 
 <script>
 	/**
-	 * Brings the still art to life: one requestAnimationFrame loop on one
-	 * motion clock turns the disc, drifts the glow and runs the card orbit,
-	 * so pausing, reduced motion and being off screen stop all of it at once.
+	 * Brings the still art to life on one motion clock, so pausing, reduced
+	 * motion and being off screen stop all of it at once. The browser's
+	 * animation engine moves the disc, glow and cards: script-driven
+	 * translations are painted on whole pixels, so cards this slow hopped a
+	 * pixel at a time, x and y on different frames. A requestAnimationFrame
+	 * loop on the same clock deals the cards and runs their fades.
 	 */
 	import {
 		cardOpacity,
@@ -427,6 +430,15 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 	// enough to read as light, not movement; both start where the still glow
 	// sits so motion begins without a jump.
 	const GLOW = { loop: 40, rx: 4, ry: 3, breath: 9, dim: 0.6 };
+
+	// Keyframes per loop for curved paths; between them the browser moves in
+	// straight lines, a fraction of a pixel off the curve.
+	const SAMPLES = 360;
+
+	/** `fn` takes the share of the loop, 0 to 1. */
+	function sampled(fn: (share: number) => Keyframe): Keyframe[] {
+		return Array.from({ length: SAMPLES + 1 }, (_, k) => fn(k / SAMPLES));
+	}
 
 	const art = document.querySelector<HTMLButtonElement>('[data-hero-art]');
 	if (art) animate(art);
@@ -462,16 +474,69 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 		 * The previous layout's cards, fading out on its spots over one fade
 		 * from the opacity they had when the layout changed.
 		 */
-		const leaving = new Map<
+		const leaving = new Map<HTMLElement, { from: number }>();
+		/** The disc's turn first: new animations take their phase from it. */
+		let ambient: Animation[] = [];
+		/** Each card's ride round its layout's ellipse. */
+		const paths = new Map<
 			HTMLElement,
-			{ spot: number; layout: Layout; from: number }
+			{ animation: Animation; spot: number; layout: Layout }
 		>();
+		/** Whether the animations are playing; they follow the clock. */
+		let playing = false;
 		let width = 0;
 		let frame = 0;
 
 		if (readStoredPause(storage)) clock.pause('user');
 		if (reduce.matches) clock.pause('reduced');
 		if (document.hidden) clock.pause('hidden');
+
+		const spinMs = () => (clock.time - spinStart) * 1000;
+
+		function animations() {
+			return [...ambient, ...[...paths.values()].map((p) => p.animation)];
+		}
+
+		function loop(el: HTMLElement, keyframes: Keyframe[], seconds: number) {
+			const animation = el.animate(keyframes, {
+				duration: seconds * 1000,
+				iterations: Infinity,
+			});
+			// Sharing the disc's start time keeps everything in step on the
+			// same frame; a fresh animation otherwise starts a frame late.
+			const lead = ambient[0]?.startTime;
+			if (playing && lead != null) {
+				animation.startTime = lead;
+			} else {
+				if (!playing) animation.pause();
+				animation.currentTime = spinMs();
+			}
+			return animation;
+		}
+
+		/**
+		 * In px, so the browser can hand the path to the compositor as is;
+		 * `update` rebuilds it when the frame resizes. It animates the
+		 * `translate` property, which overrides the still state's translate
+		 * rather than adding to it, and gives it back when cancelled.
+		 */
+		function path(on: Layout, spot: number): Keyframe[] {
+			return sampled((share) => {
+				const { x, y } = spotOffset(on, spot, share * TIMING.turn, width);
+				return { translate: `${x}px ${y}px` };
+			});
+		}
+
+		function follow(el: HTMLElement, spot: number) {
+			const animation = loop(el, path(layout!, spot), TIMING.turn);
+			paths.set(el, { animation, spot, layout: layout! });
+		}
+
+		function drop(el: HTMLElement) {
+			paths.get(el)?.animation.cancel();
+			paths.delete(el);
+			el.remove();
+		}
 
 		function makeCard(label: number): HTMLElement {
 			const service = SERVICE_CARDS[label];
@@ -491,29 +556,9 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 			return el;
 		}
 
-		function place(
-			el: HTMLElement,
-			spot: number,
-			spin: number,
-			on: Layout = layout!,
-		) {
-			const { x, y } = spotOffset(on, spot, spin, 100);
-			el.style.setProperty('--x', String(x));
-			el.style.setProperty('--y', String(y));
-		}
-
 		function render(t: number) {
-			const spin = t - spinStart;
 			const age = t - orbitStart;
 			orbit.advance(age);
-
-			disc.style.transform = `rotate(${spin / TIMING.turn}turn)`;
-			const loop = (2 * Math.PI * spin) / GLOW.loop;
-			const gx = GLOW.rx * Math.sin(loop);
-			const gy = GLOW.ry * (1 - Math.cos(loop));
-			glow.style.transform = `translate(${gx}cqi, ${gy}cqi)`;
-			const breath = (1 + Math.cos((2 * Math.PI * spin) / GLOW.breath)) / 2;
-			glow.style.opacity = String(GLOW.dim + (1 - GLOW.dim) * breath);
 
 			// Eases over one fade after a takeover or layout change, so cards
 			// that were already on screen leave, and new ones arrive, at the
@@ -525,33 +570,31 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 				let entry = shown.get(card.id);
 				if (!entry) {
 					entry = { el: makeCard(card.label), spot: card.spot };
+					follow(entry.el, card.spot);
 					shown.set(card.id, entry);
 				}
 				let opacity = cardOpacity(age - card.born);
 				if (adopted.has(card.id)) opacity = Math.max(opacity, settling);
 				else if (fadeIn) opacity = Math.min(opacity, 1 - settling);
-				place(entry.el, card.spot, spin);
 				entry.el.style.opacity = String(opacity);
 			}
-			for (const [id, { el, spot }] of shown) {
+			for (const [id, { el }] of shown) {
 				if (live.has(id)) continue;
 				// A still card can outlast its orbit slot while it settles. It's
 				// gone before the next card is dealt, and that card can't take a
 				// just-emptied spot anyway, so nothing lands on it.
 				if (adopted.has(id) && settling > 0) {
-					place(el, spot, spin);
 					el.style.opacity = String(settling);
 				} else {
-					el.remove();
+					drop(el);
 					shown.delete(id);
 				}
 			}
-			for (const [el, card] of leaving) {
+			for (const [el, { from }] of leaving) {
 				if (settling > 0) {
-					place(el, card.spot, spin, card.layout);
-					el.style.opacity = String(card.from * settling);
+					el.style.opacity = String(from * settling);
 				} else {
-					el.remove();
+					drop(el);
 					leaving.delete(el);
 				}
 			}
@@ -564,7 +607,19 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 		}
 
 		function sync() {
-			if (layout && clock.running) {
+			const run = layout !== null && clock.running;
+			if (run !== playing) {
+				playing = run;
+				// Only here, not every frame: the clock and the animations
+				// run at the same rate, so meeting at each pause and resume
+				// keeps them together.
+				for (const animation of animations()) {
+					if (run) animation.play();
+					else animation.pause();
+					animation.currentTime = spinMs();
+				}
+			}
+			if (run) {
 				frame ||= requestAnimationFrame(tick);
 			} else if (frame) {
 				cancelAnimationFrame(frame);
@@ -581,6 +636,31 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 			layout = next;
 			spinStart = orbitStart = clock.time;
 			fadeIn = false;
+			ambient = [
+				loop(
+					disc,
+					[{ transform: 'rotate(0turn)' }, { transform: 'rotate(1turn)' }],
+					TIMING.turn,
+				),
+				loop(
+					glow,
+					sampled((share) => {
+						const angle = 2 * Math.PI * share;
+						const x = GLOW.rx * Math.sin(angle);
+						const y = GLOW.ry * (1 - Math.cos(angle));
+						return { transform: `translate(${x}cqi, ${y}cqi)` };
+					}),
+					GLOW.loop,
+				),
+				loop(
+					glow,
+					sampled((share) => {
+						const breath = (1 + Math.cos(2 * Math.PI * share)) / 2;
+						return { opacity: GLOW.dim + (1 - GLOW.dim) * breath };
+					}),
+					GLOW.breath,
+				),
+			];
 			orbit = new Orbit(next, SERVICE_CARDS.length, Math.random, STILL_CARDS);
 			const spots = stillSpots(next);
 			const still = [...deck.children] as HTMLElement[];
@@ -591,6 +671,7 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 				el.removeAttribute('data-wide-only');
 				adopted.add(card.id);
 				shown.set(card.id, { el, spot: card.spot });
+				follow(el, card.spot);
 			}
 			for (const el of still.slice(spots.length)) el.remove();
 
@@ -610,16 +691,12 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 			fadeIn = clock.running;
 			for (const [el, card] of leaving) {
 				if (fadeIn) card.from = Number(el.style.opacity);
-				else el.remove();
+				else drop(el);
 			}
 			if (!fadeIn) leaving.clear();
-			for (const { el, spot } of shown.values()) {
-				if (fadeIn) {
-					const from = Number(el.style.opacity);
-					leaving.set(el, { spot, layout: layout!, from });
-				} else {
-					el.remove();
-				}
+			for (const { el } of shown.values()) {
+				if (fadeIn) leaving.set(el, { from: Number(el.style.opacity) });
+				else drop(el);
 			}
 			shown.clear();
 			adopted = new Set();
@@ -641,18 +718,24 @@ function cardBox(name: Layout['name'], { card }: Layout) {
 				frame.focus({ preventScroll: true });
 			}
 			layout = null;
+			for (const animation of animations()) animation.cancel();
+			ambient = [];
+			paths.clear();
 			sync();
 			shown.clear();
 			leaving.clear();
 			deck.replaceChildren(...stillCards.map((el) => el.cloneNode(true)));
-			disc.style.transform = '';
-			glow.style.transform = '';
-			glow.style.opacity = '';
 			art.disabled = true;
 			art.setAttribute('aria-hidden', 'true');
 		}
 
 		function update() {
+			// Card paths are in px, so they follow the frame's width; leaving
+			// cards keep their own layout's path.
+			for (const card of paths.values()) {
+				const effect = card.animation.effect as KeyframeEffect;
+				effect.setKeyframes(path(card.layout, card.spot));
+			}
 			// Read each time: cards are sized in rem, so the layout depends on
 			// the root font size as well as the frame.
 			const rootPx = parseFloat(
