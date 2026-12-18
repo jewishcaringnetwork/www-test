@@ -1,9 +1,9 @@
 ---
-import HeroImage from '~/assets/images/home-hero.svg';
 import Cards from '~/components/blocks/cards.astro';
 import Cta from '~/components/blocks/cta.astro';
 import Impact from '~/components/blocks/impact.astro';
 import Hero from '~/components/hero.astro';
+import HomeHeroArt from '~/components/home-hero-art.astro';
 import { site } from '~/config';
 import Layout from '~/layouts/base.astro';
 ---
@@ -15,11 +15,6 @@ import Layout from '~/layouts/base.astro';
 	<Hero
 		heading="Caring for the whole family, for as long as it takes"
 		lead="When serious illness strikes, the entire family is affected. Our programs, activities, and services are designed to help each family member. Always free. Always with dignity."
-		image={{
-			src: HeroImage,
-			alt:
-				'The Jewish Caring Network logo in a circle, with icons for meals, a home and a caring hand around it',
-		}}
 		actions={[
 			{
 				label: 'Give now',
@@ -36,7 +31,9 @@ import Layout from '~/layouts/base.astro';
 			label: 'Need support?',
 			href: '/contact',
 		}}
-	/>
+	>
+		<HomeHeroArt slot="media" />
+	</Hero>
 	<Impact
 		heading="Support that reaches the whole family"
 		items={[

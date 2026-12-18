@@ -73,6 +73,12 @@
 					"value": 0.875,
 					"unit": "rem"
 				}
+			},
+			"xs": {
+				"$value": {
+					"value": 0.75,
+					"unit": "rem"
+				}
 			}
 		}
 	}

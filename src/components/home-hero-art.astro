@@ -1,0 +1,787 @@
+---
+/**
+ * The home hero's circle of services: the JCN mark on a disc, with service
+ * cards around it. This renders the still state, which is also what visitors
+ * with reduced motion or without JavaScript see; the motion script builds on
+ * this markup.
+ *
+ * The art is one button (pause/play) so the whole frame is the target. It's
+ * rendered disabled and hidden from assistive tech, since without the script
+ * there's nothing to pause; the script enables it once motion starts.
+ */
+import Phosphor from '~/components/phosphor.astro';
+import {
+	type Layout,
+	LAYOUTS,
+	ROOT_PX,
+	spotOffset,
+	stillSpots,
+} from '~/lib/hero-orbit.ts';
+import { SERVICE_CARDS, STILL_CARDS } from '~/lib/hero-services.ts';
+
+const [wide, narrow] = LAYOUTS;
+
+/** Still spots as percent of frame width from the centre. */
+function stillOffsets(layout: Layout) {
+	return stillSpots(layout).map((spot) => spotOffset(layout, spot, 0, 100));
+}
+const wideSpots = stillOffsets(wide);
+const narrowSpots = stillOffsets(narrow);
+
+const round = (n: number) => Math.round(n * 100) / 100;
+
+const stillCards = STILL_CARDS.map((index, i) => {
+	const card = SERVICE_CARDS[index];
+	const w = wideSpots[i];
+	const n = narrowSpots[i];
+	return {
+		...card,
+		// Narrow shows fewer cards; the rest are wide-only.
+		wideOnly: n === undefined || undefined,
+		style: {
+			'--x-wide': round(w.x),
+			'--y-wide': round(w.y),
+			...(n && { '--x-narrow': round(n.x), '--y-narrow': round(n.y) }),
+		},
+	};
+});
+
+const icons = [...new Set(SERVICE_CARDS.map((card) => card.icon))];
+
+// Disc, ring, mark and glow geometry from src/assets/images/home-hero.svg,
+// whose 672px-wide view is the frame.
+const svgWidth = 672;
+const discRadius = 216;
+const glow = { dx: 170, dy: -86, r: 166 };
+const artStyle = {
+	'--disc-size': round((discRadius * 2 * 100) / svgWidth),
+	'--glow-size': round((glow.r * 2 * 100) / svgWidth),
+	'--glow-x': round((glow.dx * 100) / svgWidth),
+	'--glow-y': round((glow.dy * 100) / svgWidth),
+	...cardBox('wide', wide),
+	...cardBox('narrow', narrow),
+};
+
+/** The layout's card box in rem, so it grows with the visitor's text size. */
+function cardBox(name: Layout['name'], { card }: Layout) {
+	return {
+		[`--card-w-${name}`]: `${card.w / ROOT_PX}rem`,
+		[`--card-h-${name}`]: `${card.h / ROOT_PX}rem`,
+		[`--card-lines-${name}`]: card.lines,
+	};
+}
+---
+
+<style>
+	/*
+	 * Home hero art: a disc with the JCN mark, a gold glow behind it and
+	 * service cards around it, all in a 4:3 frame that is a size container.
+	 * Positions are in `cqi` so the art scales with the frame. Geometry comes
+	 * from the frontmatter through inline custom properties (the fallbacks
+	 * only satisfy the token lint).
+	 *
+	 * Card variant: `data-tone="secondary"` for a gold icon tile (blue by
+	 * default). Card properties: `--x`, `--y`, the card's centre as percent of
+	 * frame width from the frame's centre.
+	 */
+	.art {
+		container: hero-art / inline-size;
+		display: grid;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		place-items: center;
+		inline-size: 100%;
+		block-size: 100%;
+		padding: 0;
+		border: 0;
+		border-radius: inherit;
+		background: none;
+		color: inherit;
+		font: inherit;
+
+		> * {
+			grid-area: 1 / 1;
+		}
+	}
+
+	.glow {
+		inline-size: calc(var(--glow-size, 0) * 1cqi);
+		aspect-ratio: 1;
+		border-radius: var(--radius-full);
+		background: radial-gradient(
+			closest-side,
+			var(--color-surface-accent-secondary),
+			transparent
+		);
+		translate: calc(var(--glow-x, 0) * 1cqi) calc(var(--glow-y, 0) * 1cqi);
+	}
+
+	.disc {
+		/* The glow's translate lifts it over a still (untransformed) disc */
+		position: relative;
+		inline-size: calc(var(--disc-size, 0) * 1cqi);
+		aspect-ratio: 1;
+		border-radius: var(--radius-full);
+		background: var(--color-surface-raised);
+		box-shadow: var(--shadow-m);
+
+		svg {
+			display: block;
+			inline-size: 100%;
+			block-size: 100%;
+		}
+
+		.ring {
+			fill: none;
+			stroke: var(--color-border-accent-subtle);
+		}
+
+		.blue {
+			fill: var(--color-brand-blue);
+		}
+
+		.gold {
+			fill: var(--color-brand-gold);
+		}
+	}
+
+	.cards {
+		display: grid;
+		place-items: center;
+		inline-size: 100%;
+		block-size: 100%;
+
+		> * {
+			grid-area: 1 / 1;
+		}
+
+		/*
+		 * STILL_MIN_WIDTH (src/lib/hero-orbit.ts); a test checks it. Larger
+		 * text on a small phone leaves no room for cards, so only the disc
+		 * shows.
+		 */
+		@container hero-art (inline-size < 16.875rem) {
+			display: none;
+		}
+	}
+
+	/*
+	 * A service card: a small raised panel with an icon tile and a label. Its
+	 * own class, not the card block's, so that block's padding and variants
+	 * don't leak in. It's sized to fit the box the orbit layout was measured
+	 * for (`card` in LAYOUTS), in rem so the box grows with the text. Wide
+	 * cards squeeze their block inset to keep a three-line label in the box;
+	 * narrow ones, on phones, use smaller text and the full inset. The box is
+	 * also a hard cap, so a text-spacing override (taller lines, wider
+	 * letters) cuts the label short rather than letting cards overlap;
+	 * they're decoration, and the services are listed in full elsewhere. The
+	 * border keeps its edge where it overlaps the white disc. The label's
+	 * zero basis keeps the cluster on one row beside the tile.
+	 *
+	 * Card properties: `--w`, `--h` (box), `--lines` (label lines) and
+	 * `--pad` (block inset), set from the layout.
+	 */
+	.orbit-card {
+		--x: var(--x-wide, 0);
+		--y: var(--y-wide, 0);
+		--w: var(--card-w-wide, none);
+		--h: var(--card-h-wide, none);
+		--lines: var(--card-lines-wide, none);
+		--pad: calc(var(--space-3xs) / 2);
+		--cluster-gap: var(--space-3xs);
+		/* Safe, so an over-tall label is cut at the bottom, not both ends */
+		--cluster-valign: safe center;
+		flex-wrap: nowrap;
+		max-inline-size: var(--w);
+		max-block-size: var(--h);
+		overflow: hidden;
+		padding: var(--pad);
+		padding-inline-end: var(--space-2xs);
+		border: 1px solid var(--color-border-subtle);
+		border-radius: var(--radius-m);
+		background: var(--color-surface-raised);
+		box-shadow: var(--shadow-s);
+		color: var(--color-text);
+		font-size: var(--font-size-s);
+		font-weight: var(--font-weight-medium);
+		line-height: var(--leading-tight, 1.2);
+		text-align: start;
+		translate: calc(var(--x) * 1cqi) calc(var(--y) * 1cqi);
+
+		/* The wide layout's minWidth (src/lib/hero-orbit.ts); a test checks it */
+		@container hero-art (inline-size < 27.5rem) {
+			--x: var(--x-narrow, 0);
+			--y: var(--y-narrow, 0);
+			--w: var(--card-w-narrow, none);
+			--h: var(--card-h-narrow, none);
+			--lines: var(--card-lines-narrow, none);
+			--pad: var(--space-3xs);
+			font-size: var(--font-size-xs);
+
+			&[data-wide-only] {
+				display: none;
+			}
+		}
+	}
+
+	/*
+	 * Clamped to the layout's lines, and to whole lines that fit the card
+	 * (its box less its block padding and border) when a text-spacing
+	 * override makes lines taller.
+	 */
+	.label {
+		display: -webkit-box;
+		flex: 1 1 0;
+		min-inline-size: 0;
+		max-block-size: round(
+			down,
+			calc(var(--h) - 2 * var(--pad) - 2px),
+			1lh
+		);
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: var(--lines);
+	}
+
+	/* Flex so the icon sets the tile's height, not the label's line box */
+	.tile {
+		display: flex;
+		padding: var(--space-3xs);
+		border-radius: var(--radius-s);
+		background: var(--color-surface-accent);
+		color: var(--color-text-accent);
+
+		[data-tone='secondary'] > & {
+			background: var(--color-surface-accent-secondary);
+			color: var(--color-text-accent-secondary);
+		}
+	}
+
+	/* A hint only: the whole frame is the target */
+	.icon {
+		display: flex;
+		place-self: end;
+		margin: var(--space-xs);
+		color: var(--color-border-strong);
+
+		.art:disabled & {
+			display: none;
+		}
+
+		.play,
+		.art[aria-pressed='true'] & .pause {
+			display: none;
+		}
+
+		.art[aria-pressed='true'] & .play {
+			display: block;
+		}
+	}
+</style>
+
+<button
+	class="art"
+	data-hero-art
+	type="button"
+	aria-label="Pause animation"
+	aria-pressed="false"
+	aria-hidden="true"
+	disabled
+	style={artStyle}
+>
+	<span class="glow"></span>
+	<span class="disc">
+		<svg viewBox="-216 -216 432 432" aria-hidden="true" focusable="false">
+			<circle
+				class="ring"
+				r="194"
+				stroke-width="3"
+				stroke-dasharray="10 12"
+			/>
+			<g transform="scale(0.9) translate(-498.5 -121.5)">
+				<path
+					class="gold"
+					d="M454.2943,124.3203c10.9357-12.8757,23.8298-39.4606,23.8298-39.4606l9.2134,8.8921s-16.4344,33.1442-30.6448,47.0005c-13.6013,13.2624-34.8712,31.4228-54.3362,18.0514,20.4146-4.0443,38.8046-19.0203,51.9377-34.4834Z"
+				/>
+				<path
+					class="blue"
+					d="M388.2619,116.7517c.114-.3174.642-1.7096.642-1.7096l10.3427,8.4555s-5.1595,14.2888,1.8585,14.3544c11.5641.1081,28.7832-16.4795,36.1583-24.8626,11.006-12.5103,18.6502-27.5147,26.3093-42.2026l8.7392,8.4344c-11.5787,23.5617-27.2395,48.2972-49.861,62.7215-28.0402,17.8795-43.3963,2.3919-34.1889-25.1911Z"
+				/>
+				<path
+					class="blue"
+					d="M377.6987,83.5263c-2.2958-9.3144,2.076-18.1641,11.6542-20.5892,23.5012-5.9504,58.4025,20.2535,58.4025,20.2535l-5.8307,10.1439s-17.4781-12.8741-34.441-17.414c-11.7396-3.1419-24.5047-4.0943-15.0143,11.5517,6.858,11.3062,30.8892,27.5224,30.8892,27.5224l-.4706.5533c-2.5433,2.9905-5.5306,5.5729-8.8576,7.6568h0s-9.351-6.2186-14.2307-10.4692c-8.395-7.3129-19.3904-18.2115-22.1011-29.2093Z"
+				/>
+				<path
+					class="gold"
+					d="M444.8372,71.2514c-17.2396-11.2557-36.9007-19.1057-57.9755-16.9833,23.3294-27.5448,71.3453,11.1411,71.3453,11.1411l-6.1919,10.8638s-4.7804-3.4562-7.178-5.0215Z"
+				/>
+				<path
+					class="gold"
+					d="M501.3793,165.6413c-12.8892-10.9198-39.4899-23.7812-39.4899-23.7812l8.8807-9.2243s33.1645,16.3935,47.0383,30.5869c13.2791,13.585,31.4657,34.8325,18.1183,54.3139-4.0695-20.4096-19.0681-38.7811-34.5474-51.8952Z"
+				/>
+				<path
+					class="blue"
+					d="M493.8921,231.683c-.3175-.1136-1.7104-.6399-1.7104-.6399l8.4428-10.3531s14.2951,5.1419,14.3521-1.8762c.0939-11.5642-16.515-28.7629-24.9072-36.1276-12.5239-10.9905-27.5377-18.6163-42.235-26.2573l8.4237-8.7496c23.576,11.5496,48.3307,27.18,62.7829,49.7837,17.914,28.0181,2.4453,43.3933-25.1489,34.2199Z"
+				/>
+				<path
+					class="blue"
+					d="M460.6798,242.2871c-9.3115,2.3073-18.1666-2.0536-20.6036-11.6289-5.9793-23.4939,20.1815-58.4274,20.1815-58.4274l10.1511,5.8182s-12.8526,17.494-17.3715,34.4625c-3.1274,11.7434-4.0641,24.5097,11.5702,15.0001,11.2978-6.8719,27.4843-30.9231,27.4843-30.9231l.5539.4699c2.9937,2.5396,5.5797,5.5237,7.6677,8.8481h0s-6.207,9.3587-10.4517,14.2436c-7.3026,8.404-18.1876,19.4128-29.182,22.1371Z"
+				/>
+				<path
+					class="gold"
+					d="M448.3222,175.1638c-11.2344,17.2534-19.0602,36.9243-16.9119,57.9963-27.5735-23.2955,11.0531-71.359,11.0531-71.359l10.8714,6.1785s-3.4503,4.7846-5.0127,7.1841Z"
+				/>
+				<path
+					class="gold"
+					d="M542.8629,118.7074c-10.9357,12.8757-23.8298,39.4606-23.8298,39.4606l-9.2134-8.8921s16.4344-33.1442,30.6448-47.0005c13.6013-13.2624,34.8712-31.4228,54.3362-18.0514-20.4146,4.0443-38.8046,19.0203-51.9377,34.4834Z"
+				/>
+				<path
+					class="blue"
+					d="M608.8953,126.276c-.114.3174-.642,1.7096-.642,1.7096l-10.3427-8.4555s5.1595-14.2888-1.8585-14.3544c-11.5641-.1081-28.7832,16.4795-36.1583,24.8626-11.006,12.5103-18.6502,27.5147-26.3093,42.2026l-8.7392-8.4344c11.5787-23.5617,27.2395-48.2972,49.861-62.7215,28.0402-17.8795,43.3963-2.3919,34.1889,25.1911Z"
+				/>
+				<path
+					class="blue"
+					d="M619.4586,159.5014c2.2958,9.3144-2.076,18.1641-11.6542,20.5892-23.5012,5.9504-58.4025-20.2535-58.4025-20.2535l5.8307-10.1439s17.4781,12.8741,34.441,17.414c11.7396,3.1419,24.5047,4.0943,15.0143-11.5517-6.858-11.3062-30.8892-27.5224-30.8892-27.5224l.4706-.5533c2.5433-2.9905,5.5306-5.5729,8.8576-7.6568h0s9.351,6.2186,14.2307,10.4692c8.395,7.3129,19.3904,18.2115,22.1011,29.2093Z"
+				/>
+				<path
+					class="gold"
+					d="M552.3201,171.7763c17.2396,11.2557,36.9007,19.1057,57.9755,16.9833-23.3294,27.5448-71.3453-11.1411-71.3453-11.1411l6.1919-10.8638s4.7804,3.4562,7.178,5.0215Z"
+				/>
+				<path
+					class="gold"
+					d="M495.8505,77.2523c12.8892,10.9198,39.4899,23.7812,39.4899,23.7812l-8.8807,9.2243s-33.1645-16.3935-47.0383-30.5869c-13.2791-13.585-31.4657-34.8325-18.1183-54.3139,4.0695,20.4096,19.0681,38.7811,34.5474,51.8952Z"
+				/>
+				<path
+					class="blue"
+					d="M503.3377,11.2107c.3175.1136,1.7104.6399,1.7104.6399l-8.4428,10.3531s-14.2951-5.1419-14.3521,1.8762c-.0939,11.5642,16.515,28.7629,24.9072,36.1276,12.5239,10.9905,27.5377,18.6163,42.235,26.2573l-8.4237,8.7496c-23.576-11.5496-48.3307-27.18-62.7829-49.7837-17.914-28.0181-2.4453-43.3933,25.1489-34.2199Z"
+				/>
+				<path
+					class="blue"
+					d="M536.5501.6065c9.3115-2.3073,18.1666,2.0536,20.6036,11.6289,5.9793,23.4939-20.1815,58.4274-20.1815,58.4274l-10.1511-5.8182s12.8526-17.494,17.3715-34.4625c3.1274-11.7434,4.0641-24.5097-11.5702-15.0001-11.2978,6.8719-27.4843,30.9231-27.4843,30.9231l-.5539-.4699c-2.9937-2.5396-5.5797-5.5237-7.6677-8.8481h0s6.207-9.3587,10.4517-14.2436c7.3026-8.404,18.1876-19.4128,29.182-22.1371Z"
+				/>
+				<path
+					class="gold"
+					d="M548.9077,67.7298c11.2344-17.2534,19.0602-36.9243,16.9119-57.9963,27.5735,23.2955-11.0531,71.359-11.0531,71.359l-10.8714-6.1785s3.4503-4.7846,5.0127-7.1841Z"
+				/>
+			</g>
+		</svg>
+	</span>
+	<span class="cards" aria-hidden="true">
+		{stillCards.map((card) => (
+			<span
+				class="orbit-card | cluster"
+				data-tone={card.tone === 'secondary' ? 'secondary' : undefined}
+				data-wide-only={card.wideOnly}
+				style={card.style}
+			>
+				<span class="tile">
+					<Phosphor name={card.icon} weight="bold" size={16} />
+				</span>
+				<span class="label">{card.label}</span>
+			</span>
+		))}
+	</span>
+	<span class="icon">
+		<span class="pause"><Phosphor name="pause-circle" size={24} /></span>
+		<span class="play"><Phosphor name="play-circle" size={24} /></span>
+	</span>
+	<template data-card>
+		<span class="orbit-card | cluster">
+			<span class="tile"></span>
+			<span class="label"></span>
+		</span>
+	</template>
+	<template data-icons>
+		{icons.map((name) => (
+			<span data-icon={name}>
+				<Phosphor name={name} weight="bold" size={16} />
+			</span>
+		))}
+	</template>
+</button>
+
+<script>
+	/**
+	 * Brings the still art to life on one motion clock, so pausing, reduced
+	 * motion and being off screen stop all of it at once. The browser's
+	 * animation engine moves the disc, glow and cards: script-driven
+	 * translations are painted on whole pixels, so cards this slow hopped a
+	 * pixel at a time, x and y on different frames. A requestAnimationFrame
+	 * loop on the same clock deals the cards and runs their fades.
+	 */
+	import {
+		cardOpacity,
+		easeInOut,
+		type Layout,
+		layoutFor,
+		Orbit,
+		ROOT_PX,
+		spotOffset,
+		stillSpots,
+		TIMING,
+	} from '~/lib/hero-orbit.ts';
+	import { SERVICE_CARDS, STILL_CARDS } from '~/lib/hero-services.ts';
+	import {
+		MotionClock,
+		readStoredPause,
+		writeStoredPause,
+	} from '~/lib/motion-clock.ts';
+
+	// Glow drift and breathing, in seconds and percent of frame width. Slow
+	// enough to read as light, not movement; both start where the still glow
+	// sits so motion begins without a jump.
+	const GLOW = { loop: 40, rx: 4, ry: 3, breath: 9, dim: 0.6 };
+
+	// Keyframes per loop for curved paths; between them the browser moves in
+	// straight lines, a fraction of a pixel off the curve.
+	const SAMPLES = 360;
+
+	/** `fn` takes the share of the loop, 0 to 1. */
+	function sampled(fn: (share: number) => Keyframe): Keyframe[] {
+		return Array.from({ length: SAMPLES + 1 }, (_, k) => fn(k / SAMPLES));
+	}
+
+	const art = document.querySelector<HTMLButtonElement>('[data-hero-art]');
+	if (art) animate(art);
+
+	function animate(art: HTMLButtonElement) {
+		const disc = art.querySelector<HTMLElement>('.disc')!;
+		const glow = art.querySelector<HTMLElement>('.glow')!;
+		const deck = art.querySelector<HTMLElement>('.cards')!;
+		const cardTemplate = art.querySelector<HTMLTemplateElement>(
+			'template[data-card]',
+		)!;
+		const icons = art.querySelector<HTMLTemplateElement>(
+			'template[data-icons]',
+		)!;
+		// Kept so the still state can come back after motion stops.
+		const stillCards = [...deck.children].map((el) => el.cloneNode(true));
+		const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+		const storage = () => localStorage;
+		const clock = new MotionClock();
+
+		/** Set while moving; null shows the still state. */
+		let layout: Layout | null = null;
+		let orbit: Orbit;
+		/** Clock times the motion began and the current orbit was built. */
+		let spinStart = 0;
+		let orbitStart = 0;
+		/** Still cards handed to the orbit, by id: they finish their own fade. */
+		let adopted = new Set<number>();
+		/** After a layout change the new cards fade in rather than appear. */
+		let fadeIn = false;
+		const shown = new Map<number, { el: HTMLElement; spot: number }>();
+		/**
+		 * The previous layout's cards, fading out on its spots over one fade
+		 * from the opacity they had when the layout changed.
+		 */
+		const leaving = new Map<HTMLElement, { from: number }>();
+		/** The disc's turn first: new animations take their phase from it. */
+		let ambient: Animation[] = [];
+		/** Each card's ride round its layout's ellipse. */
+		const paths = new Map<
+			HTMLElement,
+			{ animation: Animation; spot: number; layout: Layout }
+		>();
+		/** Whether the animations are playing; they follow the clock. */
+		let playing = false;
+		let width = 0;
+		let frame = 0;
+
+		if (readStoredPause(storage)) clock.pause('user');
+		if (reduce.matches) clock.pause('reduced');
+		if (document.hidden) clock.pause('hidden');
+
+		const spinMs = () => (clock.time - spinStart) * 1000;
+
+		function animations() {
+			return [...ambient, ...[...paths.values()].map((p) => p.animation)];
+		}
+
+		function loop(el: HTMLElement, keyframes: Keyframe[], seconds: number) {
+			const animation = el.animate(keyframes, {
+				duration: seconds * 1000,
+				iterations: Infinity,
+			});
+			// Sharing the disc's start time keeps everything in step on the
+			// same frame; a fresh animation otherwise starts a frame late.
+			const lead = ambient[0]?.startTime;
+			if (playing && lead != null) {
+				animation.startTime = lead;
+			} else {
+				if (!playing) animation.pause();
+				animation.currentTime = spinMs();
+			}
+			return animation;
+		}
+
+		/**
+		 * In px, so the browser can hand the path to the compositor as is;
+		 * `update` rebuilds it when the frame resizes. It animates the
+		 * `translate` property, which overrides the still state's translate
+		 * rather than adding to it, and gives it back when cancelled.
+		 */
+		function path(on: Layout, spot: number): Keyframe[] {
+			return sampled((share) => {
+				const { x, y } = spotOffset(on, spot, share * TIMING.turn, width);
+				return { translate: `${x}px ${y}px` };
+			});
+		}
+
+		function follow(el: HTMLElement, spot: number) {
+			const animation = loop(el, path(layout!, spot), TIMING.turn);
+			paths.set(el, { animation, spot, layout: layout! });
+		}
+
+		function drop(el: HTMLElement) {
+			paths.get(el)?.animation.cancel();
+			paths.delete(el);
+			el.remove();
+		}
+
+		function makeCard(label: number): HTMLElement {
+			const service = SERVICE_CARDS[label];
+			const el = cardTemplate.content.firstElementChild!.cloneNode(
+				true,
+			) as HTMLElement;
+			if (service.tone === 'secondary') el.dataset.tone = 'secondary';
+			const icon = icons.content.querySelector(
+				`[data-icon="${service.icon}"]`,
+			)!;
+			el.querySelector('.tile')!.append(
+				icon.firstElementChild!.cloneNode(true),
+			);
+			el.querySelector('.label')!.textContent = service.label;
+			el.style.opacity = '0';
+			deck.append(el);
+			return el;
+		}
+
+		function render(t: number) {
+			const age = t - orbitStart;
+			orbit.advance(age);
+
+			// Eases over one fade after a takeover or layout change, so cards
+			// that were already on screen leave, and new ones arrive, at the
+			// orbit's usual pace.
+			const settling = 1 - easeInOut(Math.min(age / TIMING.fade, 1));
+			const live = new Set<number>();
+			for (const card of orbit.cards) {
+				live.add(card.id);
+				let entry = shown.get(card.id);
+				if (!entry) {
+					entry = { el: makeCard(card.label), spot: card.spot };
+					follow(entry.el, card.spot);
+					shown.set(card.id, entry);
+				}
+				let opacity = cardOpacity(age - card.born);
+				if (adopted.has(card.id)) opacity = Math.max(opacity, settling);
+				else if (fadeIn) opacity = Math.min(opacity, 1 - settling);
+				entry.el.style.opacity = String(opacity);
+			}
+			for (const [id, { el }] of shown) {
+				if (live.has(id)) continue;
+				// A still card can outlast its orbit slot while it settles. It's
+				// gone before the next card is dealt, and that card can't take a
+				// just-emptied spot anyway, so nothing lands on it.
+				if (adopted.has(id) && settling > 0) {
+					el.style.opacity = String(settling);
+				} else {
+					drop(el);
+					shown.delete(id);
+				}
+			}
+			for (const [el, { from }] of leaving) {
+				if (settling > 0) {
+					el.style.opacity = String(from * settling);
+				} else {
+					drop(el);
+					leaving.delete(el);
+				}
+			}
+		}
+
+		function tick(now: number) {
+			frame = 0;
+			render(clock.tick(now));
+			sync();
+		}
+
+		function sync() {
+			const run = layout !== null && clock.running;
+			if (run !== playing) {
+				playing = run;
+				// Only here, not every frame: the clock and the animations
+				// run at the same rate, so meeting at each pause and resume
+				// keeps them together.
+				for (const animation of animations()) {
+					if (run) animation.play();
+					else animation.pause();
+					animation.currentTime = spinMs();
+				}
+			}
+			if (run) {
+				frame ||= requestAnimationFrame(tick);
+			} else if (frame) {
+				cancelAnimationFrame(frame);
+				frame = 0;
+			}
+		}
+
+		/**
+		 * From the still state. The server's cards become the orbit's first
+		 * cards, same labels on the same spots, so nothing pops on takeover;
+		 * the one the orbit has already begun to fade eases out from full.
+		 */
+		function start(next: Layout) {
+			layout = next;
+			spinStart = orbitStart = clock.time;
+			fadeIn = false;
+			ambient = [
+				loop(
+					disc,
+					[{ transform: 'rotate(0turn)' }, { transform: 'rotate(1turn)' }],
+					TIMING.turn,
+				),
+				loop(
+					glow,
+					sampled((share) => {
+						const angle = 2 * Math.PI * share;
+						const x = GLOW.rx * Math.sin(angle);
+						const y = GLOW.ry * (1 - Math.cos(angle));
+						return { transform: `translate(${x}cqi, ${y}cqi)` };
+					}),
+					GLOW.loop,
+				),
+				loop(
+					glow,
+					sampled((share) => {
+						const breath = (1 + Math.cos(2 * Math.PI * share)) / 2;
+						return { opacity: GLOW.dim + (1 - GLOW.dim) * breath };
+					}),
+					GLOW.breath,
+				),
+			];
+			orbit = new Orbit(next, SERVICE_CARDS.length, Math.random, STILL_CARDS);
+			const spots = stillSpots(next);
+			const still = [...deck.children] as HTMLElement[];
+			adopted = new Set();
+			shown.clear();
+			for (const card of orbit.cards) {
+				const el = still[spots.indexOf(card.spot)];
+				el.removeAttribute('data-wide-only');
+				adopted.add(card.id);
+				shown.set(card.id, { el, spot: card.spot });
+				follow(el, card.spot);
+			}
+			for (const el of still.slice(spots.length)) el.remove();
+
+			// Together: a focusable button hidden from assistive tech is an error.
+			art.disabled = false;
+			art.removeAttribute('aria-hidden');
+			art.setAttribute('aria-pressed', String(clock.has('user')));
+			render(clock.time);
+			sync();
+		}
+
+		/** Card sizes and spots change with the frame, so start a fresh orbit. */
+		function relayout(next: Layout) {
+			// A paused clock renders no more frames, so fading would leave the
+			// new cards invisible, and the old ones half there, until the
+			// visitor resumes. Paused, the swap is immediate instead.
+			fadeIn = clock.running;
+			for (const [el, card] of leaving) {
+				if (fadeIn) card.from = Number(el.style.opacity);
+				else drop(el);
+			}
+			if (!fadeIn) leaving.clear();
+			for (const { el } of shown.values()) {
+				if (fadeIn) leaving.set(el, { from: Number(el.style.opacity) });
+				else drop(el);
+			}
+			shown.clear();
+			adopted = new Set();
+			layout = next;
+			orbitStart = clock.time;
+			orbit = new Orbit(next, SERVICE_CARDS.length);
+			render(clock.time);
+		}
+
+		function stop() {
+			// Disabling the focused button would drop focus to the page's start.
+			// The frame takes it instead, so the ring stays where it was and
+			// Tab carries on from the same place.
+			const frame = art.parentElement;
+			if (document.activeElement === art && frame) {
+				const untab = () => frame.removeAttribute('tabindex');
+				frame.tabIndex = -1;
+				frame.addEventListener('blur', untab, { once: true });
+				frame.focus({ preventScroll: true });
+			}
+			layout = null;
+			for (const animation of animations()) animation.cancel();
+			ambient = [];
+			paths.clear();
+			sync();
+			shown.clear();
+			leaving.clear();
+			deck.replaceChildren(...stillCards.map((el) => el.cloneNode(true)));
+			art.disabled = true;
+			art.setAttribute('aria-hidden', 'true');
+		}
+
+		function update() {
+			// Card paths are in px, so they follow the frame's width; leaving
+			// cards keep their own layout's path.
+			for (const card of paths.values()) {
+				const effect = card.animation.effect as KeyframeEffect;
+				effect.setKeyframes(path(card.layout, card.spot));
+			}
+			// Read each time: cards are sized in rem, so the layout depends on
+			// the root font size as well as the frame.
+			const rootPx = parseFloat(
+				getComputedStyle(document.documentElement).fontSize,
+			) || ROOT_PX;
+			const next = reduce.matches ? null : layoutFor(width, rootPx);
+			if (!next) {
+				if (layout) stop();
+			} else if (!layout) {
+				start(next);
+			} else if (next !== layout) {
+				relayout(next);
+			}
+		}
+
+		art.addEventListener('click', () => {
+			if (!layout) return;
+			const paused = !clock.has('user');
+			if (paused) clock.pause('user');
+			else clock.resume('user');
+			art.setAttribute('aria-pressed', String(paused));
+			writeStoredPause(storage, paused);
+			sync();
+		});
+
+		reduce.addEventListener('change', () => {
+			if (reduce.matches) clock.pause('reduced');
+			else clock.resume('reduced');
+			update();
+		});
+
+		document.addEventListener('visibilitychange', () => {
+			if (document.hidden) clock.pause('hidden');
+			else clock.resume('hidden');
+			sync();
+		});
+
+		new IntersectionObserver((entries) => {
+			if (entries.at(-1)!.isIntersecting) clock.resume('offscreen');
+			else clock.pause('offscreen');
+			sync();
+		}).observe(art);
+
+		new ResizeObserver((entries) => {
+			width = entries.at(-1)!.contentRect.width;
+			update();
+		}).observe(art);
+	}
+</script>

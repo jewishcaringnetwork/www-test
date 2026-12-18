@@ -9,6 +9,8 @@
 	--color-text-muted: var(--color-neutral-600);
 	/* Decorative: e.g. Headings, list markers, etc. */
 	--color-text-accent: var(--color-blue-600);
+	/* Pairs with surface-accent-secondary; 4.96:1 on it (blue's pair is for blue tiles) */
+	--color-text-accent-secondary: var(--color-gold-700);
 
 	/* Surfaces */
 	--color-surface: var(--color-neutral-50);
@@ -16,6 +18,8 @@
 	--color-surface-sunken: var(--color-neutral-100);
 	/* Decorative tint: e.g. icon chips, highlight panels. Not interactive. */
 	--color-surface-accent: var(--color-blue-50);
+	/* Gold tint for a second decorative tone beside blue; never a fill for anything interactive */
+	--color-surface-accent-secondary: var(--color-gold-50);
 
 	/* Borders */
 	/* --color-border: var(--color-neutral-300); */
@@ -58,12 +62,15 @@
 	--color-text: var(--color-neutral-0);
 	--color-text-muted: var(--color-blue-100);
 	--color-text-accent: var(--color-text);
+	/* Gold tint would clash on blue, so the secondary tone matches the primary */
+	--color-text-accent-secondary: var(--color-text-accent);
 
 	--color-surface: var(--color-blue-600);
 	/* --color-surface-raised */
 	/* --color-surface-sunken */
 	/* Brand is dark-ish, so tints lighten with white, as in a dark theme */
 	--color-surface-accent: rgb(from var(--color-neutral-0) r g b / 0.1);
+	--color-surface-accent-secondary: var(--color-surface-accent);
 
 	/* --color-border-strong */
 	--color-border-subtle: rgb(from var(--color-neutral-0) r g b / 0.16);
